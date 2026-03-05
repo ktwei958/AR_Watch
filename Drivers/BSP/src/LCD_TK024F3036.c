@@ -48,7 +48,7 @@ void LCD_TK024F3036_Initialize(void)
 		LCD_RES_Set();
 		delay_ms(100);
 
-//		LCD_BLK_Set(); //打开背光
+		LCD_BLK_Set(); //打开背光
 		delay_ms(100);
 
 		//************* Start Initial Sequence **********//

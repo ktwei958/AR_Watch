@@ -1,6 +1,5 @@
 #include "Template.h"
-//#include"Utils/FileWrite/FileWrite.h"
-
+#include "app_delay_timer.h"
 using namespace Page;
 
 Template::Template()

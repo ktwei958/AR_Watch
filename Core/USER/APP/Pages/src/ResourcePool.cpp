@@ -42,6 +42,11 @@ do{\
 
         IMPORT_IMG(battery);
         IMPORT_IMG(heart);
+
+        IMPORT_IMG(ascend);
+        IMPORT_IMG(descend);
+        IMPORT_IMG(eq_pace);
+        IMPORT_IMG(aid_supplies);
         /*
         IMPORT_IMG(battery_info);
         IMPORT_IMG(bicycle);

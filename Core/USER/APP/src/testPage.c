@@ -2,6 +2,7 @@
 #include "lvgl.h"
 #include <stdio.h>
 #include "BLE.h"
+#include "rtc.h"
 
 #ifndef LV_SYMBOL_HEART
 #define LV_SYMBOL_HEART "\xEF\x80\x84" /* 对应 FontAwesome 的心形编码 */
@@ -148,6 +149,30 @@ void update_gps_display(lv_obj_t *parent, GPS_Data *data) {
 
 		lv_label_set_text_fmt(speed_label, "speed: %.1f km/h", data->speed_km_h);
 		lv_label_set_text_fmt(direction_label, "direction: %.1f°", data->course);
+
+}
+
+
+void update_rtcTime_display() {
+	// 初始化控件（只执行一次）
+		if (time_label == NULL) {
+			lv_obj_t *parent = lv_scr_act();
+			time_label = lv_label_create(parent);
+			lv_obj_align(time_label, LV_ALIGN_TOP_LEFT, 5, 5);
+
+			date_label = lv_label_create(parent);
+			lv_obj_align_to(date_label, time_label, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 8);
+
+			lat_label = lv_label_create(parent);
+			lv_obj_align_to(lat_label, date_label, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 8);
+		}
+		Time_Data current_time;
+		RTC_GetTime(&current_time);
+		lv_label_set_text_fmt(time_label, "time: %02d:%02d:%02d", current_time.hour,
+				current_time.minute, current_time.second);
+
+		lv_label_set_text_fmt(date_label, "data: %04d-%02d-%02d", current_time.year,
+				current_time.month, current_time.day);
 
 }
 

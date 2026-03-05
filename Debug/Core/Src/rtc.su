@@ -1,3 +1,8 @@
 ../Core/Src/rtc.c:30:6:MX_RTC_Init	32	static
-../Core/Src/rtc.c:88:6:HAL_RTC_MspInit	80	static
-../Core/Src/rtc.c:115:6:HAL_RTC_MspDeInit	16	static
+../Core/Src/rtc.c:93:6:HAL_RTC_MspInit	80	static
+../Core/Src/rtc.c:120:6:HAL_RTC_MspDeInit	16	static
+../Core/Src/rtc.c:143:6:RTC_SetTimeFromGPS	40	static
+../Core/Src/rtc.c:185:6:RTC_GetTime	40	static
+../Core/Src/rtc.c:212:12:is_leap	16	static
+../Core/Src/rtc.c:217:17:calculate_total_seconds	248	static
+../Core/Src/rtc.c:252:11:Get_Cumulative_Time	80	static

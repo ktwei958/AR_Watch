@@ -44,6 +44,7 @@ Drivers/BSP/src/my_spi.o: ../Drivers/BSP/src/my_spi.c ../Core/Inc/main.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/include/stream_buffer.h \
  ../Drivers/BSP/inc/LCD.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/lv_port.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../lvgl.h \
@@ -259,8 +260,13 @@ Drivers/BSP/src/my_spi.o: ../Drivers/BSP/src/my_spi.c ../Core/Inc/main.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../src/extra/libs/ffmpeg/lv_ffmpeg.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../src/extra/libs/ffmpeg/../../../lvgl.h \
  ../Drivers/BSP/inc/GPS.h ../Core/Inc/delay.h ../Core/Inc/main.h \
- ../Core/Inc/tim.h ../Core/Inc/usart.h ../Core/Inc/spi.h \
- ../Drivers/BSP/inc/my_spi.h
+ ../Core/Inc/tim.h ../Core/Inc/usart.h \
+ ../Middlewares/Third_Party/FatFs/src/ff.h \
+ ../Middlewares/Third_Party/FatFs/src/integer.h ../FATFS/Target/ffconf.h \
+ ../FATFS/Target/bsp_driver_sd.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h \
+ ../Core/Inc/spi.h ../Drivers/BSP/inc/my_spi.h
 ../Core/Inc/main.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
 ../Core/Inc/stm32f4xx_hal_conf.h:
@@ -307,6 +313,7 @@ Drivers/BSP/src/my_spi.o: ../Drivers/BSP/src/my_spi.c ../Core/Inc/main.h \
 ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h:
+../Middlewares/Third_Party/FreeRTOS/Source/include/stream_buffer.h:
 ../Drivers/BSP/inc/LCD.h:
 ../Middlewares/LVGL/GUI/lvgl/examples/porting/lv_port.h:
 ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../lvgl.h:
@@ -526,5 +533,11 @@ Drivers/BSP/src/my_spi.o: ../Drivers/BSP/src/my_spi.c ../Core/Inc/main.h \
 ../Core/Inc/main.h:
 ../Core/Inc/tim.h:
 ../Core/Inc/usart.h:
+../Middlewares/Third_Party/FatFs/src/ff.h:
+../Middlewares/Third_Party/FatFs/src/integer.h:
+../FATFS/Target/ffconf.h:
+../FATFS/Target/bsp_driver_sd.h:
+../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h:
+../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h:
 ../Core/Inc/spi.h:
 ../Drivers/BSP/inc/my_spi.h:

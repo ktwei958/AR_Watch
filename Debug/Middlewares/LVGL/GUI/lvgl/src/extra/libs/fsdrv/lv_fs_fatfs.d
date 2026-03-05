@@ -259,6 +259,7 @@ Middlewares/LVGL/GUI/lvgl/src/extra/libs/fsdrv/lv_fs_fatfs.o: \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/include/stream_buffer.h \
  ../Drivers/BSP/inc/LCD.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/lv_port.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../lvgl.h \
@@ -527,6 +528,7 @@ Middlewares/LVGL/GUI/lvgl/src/extra/libs/fsdrv/lv_fs_fatfs.o: \
 ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h:
+../Middlewares/Third_Party/FreeRTOS/Source/include/stream_buffer.h:
 ../Drivers/BSP/inc/LCD.h:
 ../Middlewares/LVGL/GUI/lvgl/examples/porting/lv_port.h:
 ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../lvgl.h:

@@ -1,5 +1,9 @@
-../Core/Src/freertos.c:100:6:vApplicationTickHook	8	static
-../Core/Src/freertos.c:117:6:MX_FREERTOS_Init	8	static
-../Core/Src/freertos.c:165:6:StartTaskMain	24	static
-../Core/Src/freertos.c:213:6:StartGPSTask	24	static
-../Core/Src/freertos.c:247:6:StartTaskHR	16	static
+../Core/Src/freertos.c:132:6:MyTimeoutHandler	8	static
+../Core/Src/freertos.c:142:16:Is_GPS_Time_Valid	16	static
+../Core/Src/freertos.c:166:6:vApplicationTickHook	8	static
+../Core/Src/freertos.c:183:6:MX_FREERTOS_Init	8	static
+../Core/Src/freertos.c:236:6:StartTaskMain	16	static
+../Core/Src/freertos.c:272:6:StartGPSTask	24	static
+../Core/Src/freertos.c:306:6:StartTaskHR	16	static
+../Core/Src/freertos.c:328:6:StartRTCCalibTask	72	static
+../Core/Src/freertos.c:396:6:StartBLEKMLTask	24	static

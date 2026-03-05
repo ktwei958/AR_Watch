@@ -13,7 +13,7 @@
 //#include "SystemInfos/SystemInfos.h"
 #include "../Startup/inc/Startup.h"
 #include "../HeartRate/inc/HeartRate.h"
-
+#include "../InRace/inc/InRace.h"
 
 #define APP_CLASS_MATCH(className)\
 do{\
@@ -33,6 +33,7 @@ PageBase* AppFactory::CreatePage(const char* name)
     APP_CLASS_MATCH(SystemInfos);*/
     APP_CLASS_MATCH(Startup);
     APP_CLASS_MATCH(HeartRate);
+    APP_CLASS_MATCH(InRace);
 
     return nullptr;
 }

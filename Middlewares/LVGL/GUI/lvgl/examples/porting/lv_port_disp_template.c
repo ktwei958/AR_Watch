@@ -11,7 +11,7 @@
  *********************/
 #include "lv_port.h"
 #include "../../lvgl.h"
-//#include "LCD.h"
+#include "LCD.h"
 #include "LCD_TK024F3036.h"
 
 /*********************

@@ -44,6 +44,7 @@ Core/Src/gpio.o: ../Core/Src/gpio.c ../Core/Inc/gpio.h ../Core/Inc/main.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/include/stream_buffer.h \
  ../Drivers/BSP/inc/LCD.h ../Core/Inc/main.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/lv_port.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../lvgl.h \
@@ -259,7 +260,12 @@ Core/Src/gpio.o: ../Core/Src/gpio.c ../Core/Inc/gpio.h ../Core/Inc/main.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../src/extra/libs/ffmpeg/lv_ffmpeg.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../src/extra/libs/ffmpeg/../../../lvgl.h \
  ../Drivers/BSP/inc/GPS.h ../Core/Inc/delay.h ../Core/Inc/tim.h \
- ../Core/Inc/usart.h ../Drivers/BSP/inc/Encoder.h \
+ ../Core/Inc/usart.h ../Middlewares/Third_Party/FatFs/src/ff.h \
+ ../Middlewares/Third_Party/FatFs/src/integer.h ../FATFS/Target/ffconf.h \
+ ../FATFS/Target/bsp_driver_sd.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h \
+ ../Drivers/BSP/inc/Encoder.h \
  ../Drivers/BSP/GH3220/Kernel_code/kernel/inc/gh_demo.h \
  ../Drivers/BSP/GH3220/Kernel_code/driver/inc/gh_drv.h \
  ../Drivers/BSP/GH3220/Kernel_code/module/gh_soft_adt/gh_multi_sen_pro.h
@@ -310,6 +316,7 @@ Core/Src/gpio.o: ../Core/Src/gpio.c ../Core/Inc/gpio.h ../Core/Inc/main.h \
 ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h:
+../Middlewares/Third_Party/FreeRTOS/Source/include/stream_buffer.h:
 ../Drivers/BSP/inc/LCD.h:
 ../Core/Inc/main.h:
 ../Middlewares/LVGL/GUI/lvgl/examples/porting/lv_port.h:
@@ -529,6 +536,12 @@ Core/Src/gpio.o: ../Core/Src/gpio.c ../Core/Inc/gpio.h ../Core/Inc/main.h \
 ../Core/Inc/delay.h:
 ../Core/Inc/tim.h:
 ../Core/Inc/usart.h:
+../Middlewares/Third_Party/FatFs/src/ff.h:
+../Middlewares/Third_Party/FatFs/src/integer.h:
+../FATFS/Target/ffconf.h:
+../FATFS/Target/bsp_driver_sd.h:
+../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h:
+../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h:
 ../Drivers/BSP/inc/Encoder.h:
 ../Drivers/BSP/GH3220/Kernel_code/kernel/inc/gh_demo.h:
 ../Drivers/BSP/GH3220/Kernel_code/driver/inc/gh_drv.h:

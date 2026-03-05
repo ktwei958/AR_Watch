@@ -44,6 +44,7 @@ Core/Src/delay.o: ../Core/Src/delay.c ../Core/Inc/delay.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/include/stream_buffer.h \
  ../Drivers/BSP/inc/LCD.h ../Core/Inc/main.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/lv_port.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../lvgl.h \
@@ -259,6 +260,11 @@ Core/Src/delay.o: ../Core/Src/delay.c ../Core/Inc/delay.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../src/extra/libs/ffmpeg/lv_ffmpeg.h \
  ../Middlewares/LVGL/GUI/lvgl/examples/porting/../../src/extra/libs/ffmpeg/../../../lvgl.h \
  ../Drivers/BSP/inc/GPS.h ../Core/Inc/delay.h ../Core/Inc/usart.h \
+ ../Middlewares/Third_Party/FatFs/src/ff.h \
+ ../Middlewares/Third_Party/FatFs/src/integer.h ../FATFS/Target/ffconf.h \
+ ../FATFS/Target/bsp_driver_sd.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h \
+ ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h \
  ../Core/Inc/tim.h
 ../Core/Inc/delay.h:
 ../Core/Inc/main.h:
@@ -307,6 +313,7 @@ Core/Src/delay.o: ../Core/Src/delay.c ../Core/Inc/delay.h \
 ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h:
+../Middlewares/Third_Party/FreeRTOS/Source/include/stream_buffer.h:
 ../Drivers/BSP/inc/LCD.h:
 ../Core/Inc/main.h:
 ../Middlewares/LVGL/GUI/lvgl/examples/porting/lv_port.h:
@@ -525,4 +532,10 @@ Core/Src/delay.o: ../Core/Src/delay.c ../Core/Inc/delay.h \
 ../Drivers/BSP/inc/GPS.h:
 ../Core/Inc/delay.h:
 ../Core/Inc/usart.h:
+../Middlewares/Third_Party/FatFs/src/ff.h:
+../Middlewares/Third_Party/FatFs/src/integer.h:
+../FATFS/Target/ffconf.h:
+../FATFS/Target/bsp_driver_sd.h:
+../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h:
+../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h:
 ../Core/Inc/tim.h:

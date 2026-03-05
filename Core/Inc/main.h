@@ -36,12 +36,14 @@ extern "C" {
 #include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
+#include "stream_buffer.h"
 #include "LCD.h"
 #include "../../lvgl.h"
 #include "lv_port.h"
 #include "GPS.h"
 #include "delay.h"
 #include "usart.h"
+#include "ff.h"  // ★新增：引入FatFS头文件，方便操作SD卡
 
 
 /* USER CODE END Includes */
@@ -53,6 +55,9 @@ extern "C" {
 
 /* Exported constants --------------------------------------------------------*/
 /* USER CODE BEGIN EC */
+
+// ★流式写入：KML文件存储路径（SD卡根目录下的kml文件夹，文件名为recv.kml）
+#define KML_FILE_PATH     "0:/kml/recv.kml"
 
 /* USER CODE END EC */
 

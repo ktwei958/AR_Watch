@@ -51,6 +51,10 @@
 
 /* USER CODE BEGIN PV */
 
+// ★流式写入：串口收到的 KML 字节流入此缓冲，BLE_KML_Task 从中取出并写入 SD，不存整文件
+StreamBufferHandle_t kml_stream_buf = NULL;
+SemaphoreHandle_t kml_file_sem = NULL;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -102,10 +106,47 @@ int main(void)
   MX_SPI1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  MX_SDIO_SD_Init_FIX();
-  delay_init();//启用us延时函数
   gps_mutex = xSemaphoreCreateMutex();
-  Bluetooth_Init();
+
+   // 发送初始化开始消息
+  uint8_t init_start_msg[] = "\r\n=== System Initialization Start ===\r\n";
+  HAL_UART_Transmit(&huart1, init_start_msg, strlen((char*)init_start_msg), 100);
+  uint8_t sd_init_msg[] = "Initializing SD card...\r\n";
+  HAL_UART_Transmit(&huart1, sd_init_msg, strlen((char*)sd_init_msg), 100);
+
+  MX_SDIO_SD_Init_FIX();  // 先初始化SD卡硬件
+
+  // 发送SD卡初始化完成消息
+  uint8_t sd_init_done_msg[] = "SD card initialized\r\n";
+  HAL_UART_Transmit(&huart1, sd_init_done_msg, strlen((char*)sd_init_done_msg), 100);
+
+  delay_init();//启用us延时函数
+
+  // 发送FatFS初始化消息
+  uint8_t fatfs_init_msg[] = "Initializing FatFS...\r\n";
+  HAL_UART_Transmit(&huart1, fatfs_init_msg, strlen((char*)fatfs_init_msg), 100);
+
+  MX_FATFS_Init();  // 再初始化FatFS文件系统
+
+  // 发送FatFS初始化完成消息
+  uint8_t fatfs_init_done_msg[] = "FatFS initialized\r\n";
+  HAL_UART_Transmit(&huart1, fatfs_init_done_msg, strlen((char*)fatfs_init_done_msg), 100);
+
+  // gps_mutex = xSemaphoreCreateMutex(); // 注释：暂时不需要GPS功能
+  // Bluetooth_Init(); // 注释：暂时不需要蓝牙心率功能，只保留BLE KML传输
+
+  // DMA接收将在FreeRTOS任务中启动，这里不需要初始化
+  // 发送DMA准备完成消息
+  uint8_t uart_init_done_msg[] = "UART DMA ready\r\n";
+  HAL_UART_Transmit(&huart1, uart_init_done_msg, strlen((char*)uart_init_done_msg), 100);
+
+
+
+  /* Init scheduler */
+  uint8_t kernel_init_msg[] = "Initializing FreeRTOS kernel...\r\n";
+  HAL_UART_Transmit(&huart1, kernel_init_msg, strlen((char*)kernel_init_msg), 100);
+
+
 
 
 

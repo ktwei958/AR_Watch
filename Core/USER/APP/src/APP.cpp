@@ -80,10 +80,11 @@ void App_Init()
 //    manager.Install("SystemInfos", "Pages/SystemInfos");
     manager.Install("HeartRate", "Pages/HeartRate");
     manager.Install("Startup",     "Pages/Startup");
+    manager.Install("InRace",     "Pages/InRace");
 
     manager.SetGlobalLoadAnimType(PageManager::LOAD_ANIM_OVER_TOP);
 
-    manager.Push("Pages/_Template");
+    manager.Push("Pages/InRace");
 }
 
 void App_Uninit()

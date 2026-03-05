@@ -5,4 +5,4 @@
 ../Core/USER/APP/Pages/inc/PageManager.h:113:10:void PageManager::SetRootDefaultStyle(lv_style_t*)	1
 ../Core/USER/APP/src/APP.cpp:20:40:void __tcf_0()	1
 ../Core/USER/APP/src/APP.cpp:17:6:void App_Init()	4
-../Core/USER/APP/src/APP.cpp:89:6:void App_Uninit()	1
+../Core/USER/APP/src/APP.cpp:90:6:void App_Uninit()	1

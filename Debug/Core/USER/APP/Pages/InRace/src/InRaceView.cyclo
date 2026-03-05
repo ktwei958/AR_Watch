@@ -1,0 +1,33 @@
+../Middlewares/LVGL/GUI/lvgl/src/hal/../draw/../misc/lv_color.h:597:26:lv_color_t lv_color_hex(uint32_t)	1
+../Middlewares/LVGL/GUI/lvgl/src/hal/../draw/../misc/lv_style.h:476:20:void lv_style_set_pad_all(lv_style_t*, lv_coord_t)	1
+../Middlewares/LVGL/GUI/lvgl/src/hal/../draw/sw/../../core/lv_obj_pos.h:199:20:void lv_obj_center(_lv_obj_t*)	1
+../Middlewares/LVGL/GUI/lvgl/src/core/lv_obj_style.h:92:20:void lv_obj_remove_style_all(_lv_obj_t*)	1
+../Middlewares/LVGL/GUI/lvgl/src/core/lv_obj_style_gen.h:127:26:lv_color_t lv_obj_get_style_bg_color(const _lv_obj_t*, uint32_t)	1
+../Middlewares/LVGL/GUI/lvgl/src/core/lv_disp.h:162:26:lv_obj_t* lv_scr_act()	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:12:13:void rect_row_event_cb(lv_event_t*)	6
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:52:11:lv_obj_t* create_rect_row(lv_obj_t*, lv_coord_t, lv_color_t)	3
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:89:13:void colon_draw_cb(lv_event_t*)	2
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:127:11:lv_obj_t* create_colon_icon(lv_obj_t*, lv_coord_t, lv_color_t)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:150:13:void fade_rect_row_draw_cb(lv_event_t*)	4
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:194:11:lv_obj_t* create_fade_rect_row(lv_obj_t*, lv_coord_t, lv_color_t)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:214:10:uint16_t get_rect_count(lv_obj_t*)	3
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:228:6:void set_rect_color_by_index(lv_obj_t*, uint16_t, lv_color_t)	4
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:247:6:void create_separator_lines(lv_obj_t*, int, int, int)	3
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:283:11:lv_obj_t* create_vertical_fade_line(lv_obj_t*, lv_coord_t, lv_coord_t)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:334:11:lv_obj_t* create_pin_marker(lv_obj_t*, lv_coord_t, lv_coord_t, lv_coord_t, lv_coord_t, lv_coord_t, bool)	2
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:389:11:lv_obj_t* show_icon(lv_obj_t*, const void*, lv_color_t)	2
+D:\STM32\CUBEIDE\software\STM32CubeIDE_1.18.1\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\arm-none-eabi\include\c++\13.3.1\cmath:400:3:constexpr float std::sin(float)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:432:6:void generate_simulated_altitude_data(int32_t*, uint32_t)	2
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:458:13:void alt_chart_draw_cb(lv_event_t*)	5
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:494:11:lv_obj_t* create_altitude_chart(lv_obj_t*, int32_t*, uint32_t, lv_color_t)	13
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:553:6:void build_altitude_ui(lv_obj_t*)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:579:6:void Page::InRaceView::update_pin_marker(lv_obj_t*, lv_coord_t, lv_coord_t, lv_coord_t)	3
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:596:6:void Page::InRaceView::apply_ghost_config(lv_obj_t*, bool)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:609:6:void Page::InRaceView::InitStyle(lv_obj_t*)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:673:6:void Page::InRaceView::InitLayout(lv_obj_t*)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:782:6:void Page::InRaceView::InitIndicator(lv_obj_t*)	2
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:809:6:void Page::InRaceView::InitTOP(lv_obj_t*)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:1088:6:void Page::InRaceView::InitMID(lv_obj_t*)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:1234:6:void Page::InRaceView::InitBOTTOM(lv_obj_t*)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:1337:6:void Page::InRaceView::InitChart(lv_obj_t*)	1
+../Core/USER/APP/Pages/InRace/src/InRaceView.cpp:1343:6:void Page::InRaceView::Init(lv_obj_t*)	1
