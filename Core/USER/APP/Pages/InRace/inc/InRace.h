@@ -3,6 +3,7 @@
 
 #include "InRaceView.h"
 #include "InRaceModel.h"
+#include <stdint.h>
 
 namespace Page
 {
@@ -34,6 +35,8 @@ public:
 
 private:
     void Update();
+    void UpdateBeijingTime();
+    void UpdateCumulativeTime();
     void AttachEvent(lv_obj_t* obj);
     static void onTimerUpdate(lv_timer_t* timer);
     static void onEvent(lv_event_t* event);
@@ -42,6 +45,7 @@ private:
     InRaceView View;
     InRaceModel Model;
     lv_timer_t* timer;
+    uint8_t cumulativeUpdateTick;
 };
 
 }

@@ -3,7 +3,7 @@
 ../Core/Src/freertos.c:166:6:vApplicationTickHook	1
 ../Core/Src/freertos.c:183:6:MX_FREERTOS_Init	1
 ../Core/Src/freertos.c:236:6:StartTaskMain	1
-../Core/Src/freertos.c:272:6:StartGPSTask	4
-../Core/Src/freertos.c:306:6:StartTaskHR	1
-../Core/Src/freertos.c:328:6:StartRTCCalibTask	6
-../Core/Src/freertos.c:396:6:StartBLEKMLTask	1
+../Core/Src/freertos.c:262:6:StartGPSTask	4
+../Core/Src/freertos.c:296:6:StartTaskHR	1
+../Core/Src/freertos.c:318:6:StartRTCCalibTask	6
+../Core/Src/freertos.c:386:6:StartBLEKMLTask	1

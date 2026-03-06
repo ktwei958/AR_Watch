@@ -52,6 +52,7 @@ void MX_RTC_Init(void);
 void RTC_SetTimeFromGPS(GPS_Data *gps_data);
 void RTC_GetTime(Time_Data *time_data);
 Time_Data Get_Cumulative_Time(void);
+void RTC_ResetCumulativeTime(void);
 /* USER CODE END Prototypes */
 
 #ifdef __cplusplus

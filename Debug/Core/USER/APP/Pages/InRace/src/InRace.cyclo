@@ -13,19 +13,21 @@
 ../Core/USER/APP/Pages/inc/PageBase.h:111:18:virtual void PageBase::onViewUnload()	1
 ../Core/USER/APP/Pages/inc/PageBase.h:114:18:virtual void PageBase::onViewDidUnload()	1
 ../Core/USER/APP/Pages/inc/PageBase.h:25:7:PageBase::PageBase()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:5:1:Page::InRace::InRace()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:10:1:Page::InRace::~InRace()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:10:1:virtual Page::InRace::~InRace()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:17:6:virtual void Page::InRace::onCustomAttrConfig()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:24:6:virtual void Page::InRace::onViewLoad()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:37:6:virtual void Page::InRace::onViewDidLoad()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:42:6:virtual void Page::InRace::onViewWillAppear()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:56:6:virtual void Page::InRace::onViewDidAppear()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:61:6:virtual void Page::InRace::onViewWillDisappear()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:66:6:virtual void Page::InRace::onViewDidDisappear()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:72:6:virtual void Page::InRace::onViewUnload()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:77:6:virtual void Page::InRace::onViewDidUnload()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:82:6:void Page::InRace::AttachEvent(lv_obj_t*)	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:88:6:void Page::InRace::Update()	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:93:6:static void Page::InRace::onTimerUpdate(lv_timer_t*)	1
-../Core/USER/APP/Pages/InRace/src/InRace.cpp:100:6:static void Page::InRace::onEvent(lv_event_t*)	5
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:7:1:Page::InRace::InRace()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:13:1:Page::InRace::~InRace()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:13:1:virtual Page::InRace::~InRace()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:20:6:virtual void Page::InRace::onCustomAttrConfig()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:27:6:virtual void Page::InRace::onViewLoad()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:40:6:virtual void Page::InRace::onViewDidLoad()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:45:6:virtual void Page::InRace::onViewWillAppear()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:62:6:virtual void Page::InRace::onViewDidAppear()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:67:6:virtual void Page::InRace::onViewWillDisappear()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:72:6:virtual void Page::InRace::onViewDidDisappear()	2
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:83:6:virtual void Page::InRace::onViewUnload()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:88:6:virtual void Page::InRace::onViewDidUnload()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:93:6:void Page::InRace::AttachEvent(lv_obj_t*)	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:99:6:void Page::InRace::Update()	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:105:6:void Page::InRace::UpdateBeijingTime()	3
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:126:6:void Page::InRace::UpdateCumulativeTime()	3
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:148:6:static void Page::InRace::onTimerUpdate(lv_timer_t*)	1
+../Core/USER/APP/Pages/InRace/src/InRace.cpp:156:6:static void Page::InRace::onEvent(lv_event_t*)	5

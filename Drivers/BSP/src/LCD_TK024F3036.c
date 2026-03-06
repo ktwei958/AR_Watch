@@ -128,7 +128,7 @@ void LCD_TK024F3036_Initialize(void)
 		LCD_WR_DATA8(0x15);
 		LCD_WR_DATA8(0x31);
 		LCD_WR_DATA8(0x34);
-		LCD_WR_REG(0x21);
+		LCD_WR_REG(0x20);
 
 		LCD_WR_REG(0x29);
 //	LCD_BLK_Set();

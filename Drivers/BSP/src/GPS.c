@@ -199,7 +199,7 @@ uint8_t GNRMC_Parse(const char *nmea_str, GPS_Data *rmc_data) {
                     int hour, minute;
                     // 严格校验格式解析结果
                     if (sscanf(token, "%2d%2d%f", &hour, &minute, &second) == 3) {
-                        rmc_data->hour = hour+8;
+                        rmc_data->hour = hour;
                         rmc_data->minute = minute;
                         rmc_data->second = (uint8_t)(second + 0.5f); // 四舍五入
                     } else {

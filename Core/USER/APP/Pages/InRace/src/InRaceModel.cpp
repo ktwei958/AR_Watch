@@ -8,219 +8,219 @@ uint32_t InRaceModel::GetData()
 }
 
 
-/* ================== ¶ş¡¢Êı¾İ½á¹¹¶¨Òå == ================ */
+/* ================== äºŒã€æ•°æ®ç»“æ„å®šä¹‰ == ================ */
 typedef enum {
     KML_OK = 0,
-    KML_ERR_FILE_OPEN,    // ÎÄ¼ş´ò¿ªÊ§°Ü
-    KML_ERR_IO_READ,      // ¶ÁÈ¡´íÎó
-    KML_ERR_IO_WRITE,     // Ğ´Èë´íÎó (Èç´ÅÅÌÂú)
-    KML_ERR_SEEK,         // ÎÄ¼ş¶¨Î»´íÎó (fgetpos/fsetpos)
-    KML_ERR_BAD_FORMAT,   // KML ¸ñÊ½ÑÏÖØ´íÎó
-    KML_ERR_INTERNAL,      // ÄÚ²¿Âß¼­´íÎó (Èç malloc Ê§°Ü)
-    KML_ERR_NO_DATA      //ÎŞÓĞĞ§Êı¾İ
+    KML_ERR_FILE_OPEN,    // æ–‡ä»¶æ‰“å¼€å¤±è´¥
+    KML_ERR_IO_READ,      // è¯»å–é”™è¯¯
+    KML_ERR_IO_WRITE,     // å†™å…¥é”™è¯¯ (å¦‚ç£ç›˜æ»¡)
+    KML_ERR_SEEK,         // æ–‡ä»¶å®šä½é”™è¯¯ (fgetpos/fsetpos)
+    KML_ERR_BAD_FORMAT,   // KML æ ¼å¼ä¸¥é‡é”™è¯¯
+    KML_ERR_INTERNAL,      // å†…éƒ¨é€»è¾‘é”™è¯¯ (å¦‚ malloc å¤±è´¥)
+    KML_ERR_NO_DATA      //æ— æœ‰æ•ˆæ•°æ®
 } KmlError;
-/* * ½âÎöÆ÷×´Ì¬»úÃ¶¾Ù
- * ·ÖÎªÈıÀà£º
- * 1. Óï·¨¶¯×÷×´Ì¬£ºÕıÔÚ¶Á±êÇ©Ãû¡¢ÊôĞÔµÈ¡£
- * 2. Âß¼­ÉÏÏÂÎÄ×´Ì¬£ºµ±Ç°ÔÚ Point »¹ÊÇ LineString ÄÚ²¿¡£
- * 3. ×¨ÓÃÊı¾İ½âÎö×´Ì¬£º´¦Àí coordinates ÊıÖµÁ÷¡£
+/* * è§£æå™¨çŠ¶æ€æœºæšä¸¾
+ * åˆ†ä¸ºä¸‰ç±»ï¼š
+ * 1. è¯­æ³•åŠ¨ä½œçŠ¶æ€ï¼šæ­£åœ¨è¯»æ ‡ç­¾åã€å±æ€§ç­‰ã€‚
+ * 2. é€»è¾‘ä¸Šä¸‹æ–‡çŠ¶æ€ï¼šå½“å‰åœ¨ Point è¿˜æ˜¯ LineString å†…éƒ¨ã€‚
+ * 3. ä¸“ç”¨æ•°æ®è§£æçŠ¶æ€ï¼šå¤„ç† coordinates æ•°å€¼æµã€‚
  */
 typedef enum {
-    // --- ¶¯×÷×´Ì¬ (Action States) ---
-    STATE_IDLE,                 // ¿ÕÏĞ£¬Ñ°ÕÒÏÂÒ»¸ö '<'
-    STATE_TAG_NAME,             // ÕıÔÚ¶ÁÈ¡±êÇ©Ãû (Èç "Point")
-    STATE_ATTR_SKIP,            // ÕıÔÚÌø¹ıÊôĞÔ (Èç id="123")£¬Ö±µ½Óöµ½ '>'
-    STATE_TAG_END_NAME,         // ÕıÔÚ¶ÁÈ¡½áÊø±êÇ©Ãû (Èç "Point" ÔÚ </Point> ÖĞ)
+    // --- åŠ¨ä½œçŠ¶æ€ (Action States) ---
+    STATE_IDLE,                 // ç©ºé—²ï¼Œå¯»æ‰¾ä¸‹ä¸€ä¸ª '<'
+    STATE_TAG_NAME,             // æ­£åœ¨è¯»å–æ ‡ç­¾å (å¦‚ "Point")
+    STATE_ATTR_SKIP,            // æ­£åœ¨è·³è¿‡å±æ€§ (å¦‚ id="123")ï¼Œç›´åˆ°é‡åˆ° '>'
+    STATE_TAG_END_NAME,         // æ­£åœ¨è¯»å–ç»“æŸæ ‡ç­¾å (å¦‚ "Point" åœ¨ </Point> ä¸­)
 
-    // --- Âß¼­ÉÏÏÂÎÄ (Context States) ---
-    STATE_CTX_ROOT,             // ¸ù²ã¼¶
-    STATE_CTX_PLACEMARK,        // ÔÚ <Placemark> ... </Placemark> ÄÚ²¿
-    STATE_CTX_POINT,            // ÔÚ <Point> ... </Point> ÄÚ²¿
-    STATE_CTX_LINE,             // ÔÚ <LineString> ... </LineString> ÄÚ²¿
+    // --- é€»è¾‘ä¸Šä¸‹æ–‡ (Context States) ---
+    STATE_CTX_ROOT,             // æ ¹å±‚çº§
+    STATE_CTX_PLACEMARK,        // åœ¨ <Placemark> ... </Placemark> å†…éƒ¨
+    STATE_CTX_POINT,            // åœ¨ <Point> ... </Point> å†…éƒ¨
+    STATE_CTX_LINE,             // åœ¨ <LineString> ... </LineString> å†…éƒ¨
 
-    // --- Êı¾İ½âÎö (Data Parsing) ---
-    STATE_COORD_PARSE           // ºËĞÄ×´Ì¬£ºÕıÔÚ <coordinates>...</coordinates> ÄÚ²¿½âÎöÊı×Ö
+    // --- æ•°æ®è§£æ (Data Parsing) ---
+    STATE_COORD_PARSE           // æ ¸å¿ƒçŠ¶æ€ï¼šæ­£åœ¨ <coordinates>...</coordinates> å†…éƒ¨è§£ææ•°å­—
 } ParseState;
-/* * ½âÎöÉÏÏÂÎÄºËĞÄ½á¹¹Ìå
- * Éè¼ÆÔ­Ôò£º°üº¬ËùÓĞÔËĞĞÊ±×´Ì¬£¬Ö§³ÖÖØÈë£¨¼´²»Ê¹ÓÃ static/global ±äÁ¿£©¡£
- * ÄÚ´æÕ¼ÓÃ£ºÔ¼ 2KB + »º³åÇø¡£
+/* * è§£æä¸Šä¸‹æ–‡æ ¸å¿ƒç»“æ„ä½“
+ * è®¾è®¡åŸåˆ™ï¼šåŒ…å«æ‰€æœ‰è¿è¡Œæ—¶çŠ¶æ€ï¼Œæ”¯æŒé‡å…¥ï¼ˆå³ä¸ä½¿ç”¨ static/global å˜é‡ï¼‰ã€‚
+ * å†…å­˜å ç”¨ï¼šçº¦ 2KB + ç¼“å†²åŒºã€‚
  */
 typedef struct {
-    // ×´Ì¬»ú¿ØÖÆ
-    ParseState curr_state;       // µ±Ç°ÕıÔÚ½øĞĞµÄ¶¯×÷ (¶Á±êÇ©/¶ÁÊôĞÔ/¿ÕÏĞ)
-    ParseState logic_ctx;        // µ±Ç°Ëù´¦µÄ²ã¼¶ (ÊÇ Point »¹ÊÇ LineString?)
-    ParseState logic_ctx_prev;   // ±¸·İ×´Ì¬£º½øÈë coordinates Ç°µÄ×´Ì¬£¬ÓÃÓÚ½âÎöÍêºó»Ö¸´
+    // çŠ¶æ€æœºæ§åˆ¶
+    ParseState curr_state;       // å½“å‰æ­£åœ¨è¿›è¡Œçš„åŠ¨ä½œ (è¯»æ ‡ç­¾/è¯»å±æ€§/ç©ºé—²)
+    ParseState logic_ctx;        // å½“å‰æ‰€å¤„çš„å±‚çº§ (æ˜¯ Point è¿˜æ˜¯ LineString?)
+    ParseState logic_ctx_prev;   // å¤‡ä»½çŠ¶æ€ï¼šè¿›å…¥ coordinates å‰çš„çŠ¶æ€ï¼Œç”¨äºè§£æå®Œåæ¢å¤
 
-    // ÁÙÊ±×Ö·û´®»º³åÇø
-    char tag_buf[TAG_BUF_SIZE];  // ´æ·Åµ±Ç°ÕıÔÚ½âÎöµÄ±êÇ©Ãû
-    uint16_t tag_len;            // ±êÇ©Ãûµ±Ç°³¤¶È
-    char num_buf[NUM_BUF_SIZE];  // ´æ·Åµ±Ç°ÕıÔÚ½âÎöµÄÒ»¸öÊı×Ö×Ö·û´®
-    uint16_t num_len;            // Êı×Ö×Ö·û´®³¤¶È
+    // ä¸´æ—¶å­—ç¬¦ä¸²ç¼“å†²åŒº
+    char tag_buf[TAG_BUF_SIZE];  // å­˜æ”¾å½“å‰æ­£åœ¨è§£æçš„æ ‡ç­¾å
+    uint16_t tag_len;            // æ ‡ç­¾åå½“å‰é•¿åº¦
+    char num_buf[NUM_BUF_SIZE];  // å­˜æ”¾å½“å‰æ­£åœ¨è§£æçš„ä¸€ä¸ªæ•°å­—å­—ç¬¦ä¸²
+    uint16_t num_len;            // æ•°å­—å­—ç¬¦ä¸²é•¿åº¦
 
-    // µ¥¸öµãµÄ½âÎö×´Ì¬
-    InRaceModel::GeoPoint temp_point;         // ÕıÔÚÆ´×°µÄ×ø±êµã
-    uint8_t coord_comp_idx;      // µ±Ç°½âÎöµ½µÚ¼¸¸ö·ÖÁ¿£¿0=¾­¶È, 1=Î³¶È, 2=º£°Î
-    uint8_t has_valid_num;       // ±êÖ¾Î»£ºnum_buf ÀïÊÇ·ñÓĞ´ı´¦ÀíµÄÊı×Ö
-    uint8_t is_gx_coord; // ±ê¼Çµ±Ç°ÊÇ·ñÎª <gx:coord> ¸ñÊ½ (¿Õ¸ñ·Ö¸ô¾­Î³¶È)
+    // å•ä¸ªç‚¹çš„è§£æçŠ¶æ€
+    InRaceModel::GeoPoint temp_point;         // æ­£åœ¨æ‹¼è£…çš„åæ ‡ç‚¹
+    uint8_t coord_comp_idx;      // å½“å‰è§£æåˆ°ç¬¬å‡ ä¸ªåˆ†é‡ï¼Ÿ0=ç»åº¦, 1=çº¬åº¦, 2=æµ·æ‹”
+    uint8_t has_valid_num;       // æ ‡å¿—ä½ï¼šnum_buf é‡Œæ˜¯å¦æœ‰å¾…å¤„ç†çš„æ•°å­—
+    uint8_t is_gx_coord; // æ ‡è®°å½“å‰æ˜¯å¦ä¸º <gx:coord> æ ¼å¼ (ç©ºæ ¼åˆ†éš”ç»çº¬åº¦)
 
-    // LineString ´¦Àí×¨ÓÃ×Ö¶Î
-    fpos_t line_len_pos;         // ¼ÇÂ¼ÎÄ¼şÎ»ÖÃ£ºĞ´ÈëµãÊıÕ¼Î»·ûµÄµØ·½
-    uint32_t line_point_cnt;     // ¼ÆÊıÆ÷£ºµ±Ç° LineString ÒÑ¾­½âÎöÁË¶àÉÙ¸öµã
+    // LineString å¤„ç†ä¸“ç”¨å­—æ®µ
+    fpos_t line_len_pos;         // è®°å½•æ–‡ä»¶ä½ç½®ï¼šå†™å…¥ç‚¹æ•°å ä½ç¬¦çš„åœ°æ–¹
+    uint32_t line_point_cnt;     // è®¡æ•°å™¨ï¼šå½“å‰ LineString å·²ç»è§£æäº†å¤šå°‘ä¸ªç‚¹
 
-    // LineString ÅúÁ¿Ğ´Èë»º´æ
-    InRaceModel::GeoPoint line_cache[LINE_CACHE_SIZE]; // »º´æÊı×é
-    uint16_t cache_idx;                   // »º´æµ±Ç°Ê¹ÓÃÁ¿
+    // LineString æ‰¹é‡å†™å…¥ç¼“å­˜
+    InRaceModel::GeoPoint line_cache[LINE_CACHE_SIZE]; // ç¼“å­˜æ•°ç»„
+    uint16_t cache_idx;                   // ç¼“å­˜å½“å‰ä½¿ç”¨é‡
 
-    // ÎÄ¼ş¾ä±ú
-    FILE* fp_point; // Êä³ö£ºµãÊı¾İÎÄ¼ş
-    FILE* fp_line;  // Êä³ö£ºÏßÊı¾İÎÄ¼ş
+    // æ–‡ä»¶å¥æŸ„
+    FILE* fp_point; // è¾“å‡ºï¼šç‚¹æ•°æ®æ–‡ä»¶
+    FILE* fp_line;  // è¾“å‡ºï¼šçº¿æ•°æ®æ–‡ä»¶
 
-    KmlError error; // ´íÎó±ê¼Ç
+    KmlError error; // é”™è¯¯æ ‡è®°
 
-    uint32_t valid_point_cnt; //Í³¼ÆÓĞĞ§½âÎöµÄµãÊıÁ¿
+    uint32_t valid_point_cnt; //ç»Ÿè®¡æœ‰æ•ˆè§£æçš„ç‚¹æ•°é‡
 
 
 
-    //CPµã¹ÜÀí
-    InRaceModel::GeoPoint cp_list[MAX_CP_COUNT];       // ¼ÙÉè×î¶à100¸öCPµã
-    uint16_t cp_count;           // ÒÑ½âÎöµÄCPµãÊıÁ¿
+    //CPç‚¹ç®¡ç†
+    InRaceModel::GeoPoint cp_list[MAX_CP_COUNT];       // å‡è®¾æœ€å¤š100ä¸ªCPç‚¹
+    uint16_t cp_count;           // å·²è§£æçš„CPç‚¹æ•°é‡
     uint8_t cp_list_visit[MAX_CP_COUNT];
 
-    // ·Ö¶Î¹ÜÀí
-    fpos_t global_header_pos;   // ÎÄ¼ş×î¿ªÊ¼µÄÎ»ÖÃ (¼ÇÂ¼×Ü¶ÎÊı)
-    fpos_t segment_header_pos;  // µ±Ç°·Ö¶ÎÍ·²¿µÄÎ»ÖÃ (¼ÇÂ¼µ±Ç°¶ÎµãÊı)
+    // åˆ†æ®µç®¡ç†
+    fpos_t global_header_pos;   // æ–‡ä»¶æœ€å¼€å§‹çš„ä½ç½® (è®°å½•æ€»æ®µæ•°)
+    fpos_t segment_header_pos;  // å½“å‰åˆ†æ®µå¤´éƒ¨çš„ä½ç½® (è®°å½•å½“å‰æ®µç‚¹æ•°)
 
-    uint32_t total_segments;    // ×Ü·Ö¶ÎÊı
-    uint32_t curr_seg_points;   // µ±Ç°·Ö¶ÎÄÚµÄµãÊı
+    uint32_t total_segments;    // æ€»åˆ†æ®µæ•°
+    uint32_t curr_seg_points;   // å½“å‰åˆ†æ®µå†…çš„ç‚¹æ•°
 
 } KmlCtx;
 
-/* ================== Èı¡¢¸¨Öúº¯ÊıÊµÏÖ ================== */
+/* ================== ä¸‰ã€è¾…åŠ©å‡½æ•°å®ç° ================== */
 
-/* * ÖØÖÃÁÙÊ±µãÊı¾İ
- * ÓÃÍ¾£ºÔÚ¿ªÊ¼½âÎöÒ»¸öĞÂµÄ Point Ö®Ç°£¬Çå¿ÕÖ®Ç°²ĞÁôµÄÊı¾İ¡£
+/* * é‡ç½®ä¸´æ—¶ç‚¹æ•°æ®
+ * ç”¨é€”ï¼šåœ¨å¼€å§‹è§£æä¸€ä¸ªæ–°çš„ Point ä¹‹å‰ï¼Œæ¸…ç©ºä¹‹å‰æ®‹ç•™çš„æ•°æ®ã€‚
  */
 static void reset_temp_point(KmlCtx* ctx) {
     ctx->temp_point.lon = 0.0f;
     ctx->temp_point.lat = 0.0f;
-    ctx->temp_point.alt = 0.0f; // Ê¹ÓÃ 0.0f×÷ÎªÎŞº£°ÎµÄÉÚ±øÖµ£¨Sentinel£©
+    ctx->temp_point.alt = 0.0f; // ä½¿ç”¨ 0.0fä½œä¸ºæ— æµ·æ‹”çš„å“¨å…µå€¼ï¼ˆSentinelï¼‰
     ctx->coord_comp_idx = 0;
     ctx->num_len = 0;
     ctx->has_valid_num = 0;
-    // °²È«Æğ¼û£¬ÇåÁã»º³åÇø
+    // å®‰å…¨èµ·è§ï¼Œæ¸…é›¶ç¼“å†²åŒº
     memset(ctx->num_buf, 0, NUM_BUF_SIZE);
 }
 
-/* * Ë¢ĞÂ LineString »º´æ
- * ÓÃÍ¾£º½«ÄÚ´æÖĞµÄ 128 ¸öµãÒ»´ÎĞÔĞ´Èë´ÅÅÌ£¬¼õÉÙ fwrite µ÷ÓÃ´ÎÊı¡£
+/* * åˆ·æ–° LineString ç¼“å­˜
+ * ç”¨é€”ï¼šå°†å†…å­˜ä¸­çš„ 128 ä¸ªç‚¹ä¸€æ¬¡æ€§å†™å…¥ç£ç›˜ï¼Œå‡å°‘ fwrite è°ƒç”¨æ¬¡æ•°ã€‚
  */
 static void flush_line_cache(KmlCtx* ctx) {
     if (ctx->cache_idx > 0) {
         size_t written = fwrite(ctx->line_cache, sizeof(InRaceModel::GeoPoint), ctx->cache_idx, ctx->fp_line);
         if (written != ctx->cache_idx) {
-            ctx->error = KML_ERR_IO_WRITE; // ´ÅÅÌÂú»òĞ´Èë´íÎó
+            ctx->error = KML_ERR_IO_WRITE; // ç£ç›˜æ»¡æˆ–å†™å…¥é”™è¯¯
         }
-        ctx->cache_idx = 0; // Çå¿Õ»º´æ¼ÆÊı
+        ctx->cache_idx = 0; // æ¸…ç©ºç¼“å­˜è®¡æ•°
     }
 }
 
 
-/* ½áÊøµ±Ç°·Ö¶Î (»ØÌîµãÊı) */
+/* ç»“æŸå½“å‰åˆ†æ®µ (å›å¡«ç‚¹æ•°) */
 static void close_current_segment(KmlCtx* ctx) {
-    flush_line_cache(ctx); // ±ØĞëÏÈÇå¿Õ»º´æ
-    if (ctx->error != KML_OK) return; // ĞÂÔö£º¼ì²é»º´æË¢ĞÂ´íÎó
+    flush_line_cache(ctx); // å¿…é¡»å…ˆæ¸…ç©ºç¼“å­˜
+    if (ctx->error != KML_OK) return; // æ–°å¢ï¼šæ£€æŸ¥ç¼“å­˜åˆ·æ–°é”™è¯¯
 
     fpos_t end_pos;
     if (fgetpos(ctx->fp_line, &end_pos) != 0) { ctx->error = KML_ERR_SEEK; return; }
 
-    // »ØÌøµ½µ±Ç°¶ÎµÄÍ·²¿£¬Ğ´ÈëµãÊı
+    // å›è·³åˆ°å½“å‰æ®µçš„å¤´éƒ¨ï¼Œå†™å…¥ç‚¹æ•°
     if (fsetpos(ctx->fp_line, &ctx->segment_header_pos) != 0) { ctx->error = KML_ERR_SEEK; return; }
     if (fwrite(&ctx->curr_seg_points, sizeof(uint32_t), 1, ctx->fp_line) != 1) { ctx->error = KML_ERR_IO_WRITE; return; }
 
-    // Ìø»ØÎÄ¼şÄ©Î²
+    // è·³å›æ–‡ä»¶æœ«å°¾
     if (fsetpos(ctx->fp_line, &end_pos) != 0) { ctx->error = KML_ERR_SEEK; return; }
 }
 
 
-/* ¿ªÆôĞÂ·Ö¶Î (Ğ´ÈëÕ¼Î»·û) */
+/* å¼€å¯æ–°åˆ†æ®µ (å†™å…¥å ä½ç¬¦) */
 static void start_new_segment(KmlCtx* ctx) {
-    // ¼ÇÂ¼ĞÂ¶ÎÍ·²¿Î»ÖÃ
+    // è®°å½•æ–°æ®µå¤´éƒ¨ä½ç½®
     if (fgetpos(ctx->fp_line, &ctx->segment_header_pos) != 0) { ctx->error = KML_ERR_SEEK; return; }
 
-    // Ğ´ 0 Õ¼Î»
+    // å†™ 0 å ä½
     uint32_t placeholder = 0;
     if (fwrite(&placeholder, sizeof(uint32_t), 1, ctx->fp_line) != 1) {
         ctx->error = KML_ERR_IO_WRITE;
         return;
-    } // ĞŞ¸´£ºÌí¼Ó»¨À¨ºÅ£¬½ö´íÎóÊ±return
+    } // ä¿®å¤ï¼šæ·»åŠ èŠ±æ‹¬å·ï¼Œä»…é”™è¯¯æ—¶return
 
     ctx->curr_seg_points = 0;
     ctx->total_segments++;
 }
 
-/* ¼ì²éµ±Ç°µãÊÇ·ñÆ¥ÅäÈÎÒâ CP µã */
+/* æ£€æŸ¥å½“å‰ç‚¹æ˜¯å¦åŒ¹é…ä»»æ„ CP ç‚¹ */
 static int is_match_cp(KmlCtx* ctx, InRaceModel::GeoPoint* p) {
     for (int i = 0; i < ctx->cp_count; i++) {
         if (ctx->cp_list_visit[i] == 1 || i == 1)continue;
         float d_lon = fabsf(p->lon - ctx->cp_list[i].lon);
         float d_lat = fabsf(p->lat - ctx->cp_list[i].lat);
         if (d_lon < SPLIT_THRESHOLD && d_lat < SPLIT_THRESHOLD) {
-            printf("Æ¥ÅäµÚ¼¸¸öµã:%d\n", i + 1);
+            printf("åŒ¹é…ç¬¬å‡ ä¸ªç‚¹:%d\n", i + 1);
             ctx->cp_list_visit[i] = 1;
-            return 1; // Æ¥Åä£¡
+            return 1; // åŒ¹é…ï¼
         }
     }
     return 0;
 }
 
 
-/* ================== ËÄ¡¢ºËĞÄÂß¼­£º×ø±êÊıÖµ´¦Àí ================== */
+/* ================== å››ã€æ ¸å¿ƒé€»è¾‘ï¼šåæ ‡æ•°å€¼å¤„ç† ================== */
 
-/* * Ìá½»µ¥¸öÊıÖµ (Commit Number)
- * ´¥·¢Ê±»ú£ºÓöµ½¶ººÅ(,) »ò ¿Õ¸ñ/»»ĞĞ Ê±¡£
- * ¹¦ÄÜ£º½« num_buf ÖĞµÄ×Ö·û´®×ªÎª float£¬ÌîÈë temp_point µÄ¶ÔÓ¦·ÖÁ¿¡£
+/* * æäº¤å•ä¸ªæ•°å€¼ (Commit Number)
+ * è§¦å‘æ—¶æœºï¼šé‡åˆ°é€—å·(,) æˆ– ç©ºæ ¼/æ¢è¡Œ æ—¶ã€‚
+ * åŠŸèƒ½ï¼šå°† num_buf ä¸­çš„å­—ç¬¦ä¸²è½¬ä¸º floatï¼Œå¡«å…¥ temp_point çš„å¯¹åº”åˆ†é‡ã€‚
  */
 static void commit_number(KmlCtx* ctx) {
-    if (!ctx->has_valid_num) return; // ·ÀÓù£º´¦ÀíÁ¬Ğø¶ººÅ "123,,456"
+    if (!ctx->has_valid_num) return; // é˜²å¾¡ï¼šå¤„ç†è¿ç»­é€—å· "123,,456"
 
-    ctx->num_buf[ctx->num_len] = '\0'; // È·±£×Ö·û´® NULL ½áÎ²
-    float val = strtof(ctx->num_buf, NULL); // ĞŞ¸´£ºÓÃstrtofÌæ´úatof£¬±ÜÃâdouble×ªfloat
+    ctx->num_buf[ctx->num_len] = '\0'; // ç¡®ä¿å­—ç¬¦ä¸² NULL ç»“å°¾
+    float val = strtof(ctx->num_buf, NULL); // ä¿®å¤ï¼šç”¨strtofæ›¿ä»£atofï¼Œé¿å…doubleè½¬float
 
-    // ¸ù¾İË÷ÒıÌîÈë¾­¶È¡¢Î³¶È»òº£°Î
+    // æ ¹æ®ç´¢å¼•å¡«å…¥ç»åº¦ã€çº¬åº¦æˆ–æµ·æ‹”
     switch (ctx->coord_comp_idx) {
     case 0: ctx->temp_point.lon = val; break;
     case 1: ctx->temp_point.lat = val; break;
     case 2: ctx->temp_point.alt = val; break;
-    default: break; // ºöÂÔ KML ÖĞ¿ÉÄÜ³öÏÖµÄµÚ4Î¬Êı¾İ (ÈçÊ±¼ä´Á)
+    default: break; // å¿½ç•¥ KML ä¸­å¯èƒ½å‡ºç°çš„ç¬¬4ç»´æ•°æ® (å¦‚æ—¶é—´æˆ³)
     }
 
-    ctx->coord_comp_idx++; // ×¼±¸½ÓÊÕÏÂÒ»¸ö·ÖÁ¿
-    ctx->num_len = 0;      // ÖØÖÃ»º³åÇøÖ¸Õë
-    ctx->has_valid_num = 0; // ±ê¼Ç»º³åÇøÎª¿Õ
+    ctx->coord_comp_idx++; // å‡†å¤‡æ¥æ”¶ä¸‹ä¸€ä¸ªåˆ†é‡
+    ctx->num_len = 0;      // é‡ç½®ç¼“å†²åŒºæŒ‡é’ˆ
+    ctx->has_valid_num = 0; // æ ‡è®°ç¼“å†²åŒºä¸ºç©º
 }
 
-/* * Ìá½»ÍêÕûµÄµã (Commit Point)
- * ´¥·¢Ê±»ú£ºÓöµ½¿Õ¸ñ¡¢»»ĞĞ »ò <coordinates> ½áÊø·û '<'¡£
- * ¹¦ÄÜ£º½«Æ´×°ºÃµÄ GeoPoint Ğ´ÈëÎÄ¼ş»ò»º´æ¡£
+/* * æäº¤å®Œæ•´çš„ç‚¹ (Commit Point)
+ * è§¦å‘æ—¶æœºï¼šé‡åˆ°ç©ºæ ¼ã€æ¢è¡Œ æˆ– <coordinates> ç»“æŸç¬¦ '<'ã€‚
+ * åŠŸèƒ½ï¼šå°†æ‹¼è£…å¥½çš„ GeoPoint å†™å…¥æ–‡ä»¶æˆ–ç¼“å­˜ã€‚
  */
 static void commit_point(KmlCtx* ctx) {
-    // 1. È·±£×îºóÒ»¸öÕıÔÚ½âÎöµÄÊı×Ö£¨Í¨³£ÊÇº£°Î£©±»±£´æ
+    // 1. ç¡®ä¿æœ€åä¸€ä¸ªæ­£åœ¨è§£æçš„æ•°å­—ï¼ˆé€šå¸¸æ˜¯æµ·æ‹”ï¼‰è¢«ä¿å­˜
     commit_number(ctx);
 
-    // 2. ÍêÕûĞÔ¼ì²é£ºÈç¹ûÖ»ÓĞ¾­¶ÈÃ»ÓĞÎ³¶È£¬ÊÓÎªÎŞĞ§µã¶ªÆú
+    // 2. å®Œæ•´æ€§æ£€æŸ¥ï¼šå¦‚æœåªæœ‰ç»åº¦æ²¡æœ‰çº¬åº¦ï¼Œè§†ä¸ºæ— æ•ˆç‚¹ä¸¢å¼ƒ
     if (ctx->coord_comp_idx < 2) {
         reset_temp_point(ctx);
         return;
     }
 
-    // 3. ¸ù¾İµ±Ç°ÉÏÏÂÎÄ¾ö¶¨È¥Ïò
+    // 3. æ ¹æ®å½“å‰ä¸Šä¸‹æ–‡å†³å®šå»å‘
     if (ctx->logic_ctx_prev == STATE_CTX_POINT) {
-        //Èç¹ûÊÇµ¥¸öµØ±êµã£¬Ö±½ÓĞ´ÎÄ¼ş
+        //å¦‚æœæ˜¯å•ä¸ªåœ°æ ‡ç‚¹ï¼Œç›´æ¥å†™æ–‡ä»¶
         if (fwrite(&ctx->temp_point, sizeof(InRaceModel::GeoPoint), 1, ctx->fp_point) != 1) {
             ctx->error = KML_ERR_IO_WRITE;
         }
         else {
-            //        ctx->valid_point_cnt++;  //Í³¼ÆÓĞĞ§µã
+            //        ctx->valid_point_cnt++;  //ç»Ÿè®¡æœ‰æ•ˆç‚¹
         }
         if (ctx->cp_count < MAX_CP_COUNT) {
             ctx->cp_list[ctx->cp_count++] = ctx->temp_point;
@@ -229,67 +229,67 @@ static void commit_point(KmlCtx* ctx) {
     else if (ctx->logic_ctx_prev == STATE_CTX_LINE) {
         int need_split = is_match_cp(ctx, &ctx->temp_point);
 
-        // ²ßÂÔ£ºÈç¹ûÓöµ½ CP µã£¬¸Ãµã×÷Îª¾É¶ÎµÄ½áÊø¡£
-        // Ìí¼Óµãµ½»º´æ£¨ĞŞ¸´£º¼ì²éÊı×éÔ½½ç£©
+        // ç­–ç•¥ï¼šå¦‚æœé‡åˆ° CP ç‚¹ï¼Œè¯¥ç‚¹ä½œä¸ºæ—§æ®µçš„ç»“æŸã€‚
+        // æ·»åŠ ç‚¹åˆ°ç¼“å­˜ï¼ˆä¿®å¤ï¼šæ£€æŸ¥æ•°ç»„è¶Šç•Œï¼‰
         if (ctx->cache_idx < LINE_CACHE_SIZE) {
             ctx->line_cache[ctx->cache_idx++] = ctx->temp_point;
             ctx->curr_seg_points++;
         }
         else {
-            ctx->error = KML_ERR_INTERNAL; // »º´æÂú£¬±ê¼ÇÄÚ²¿´íÎó
+            ctx->error = KML_ERR_INTERNAL; // ç¼“å­˜æ»¡ï¼Œæ ‡è®°å†…éƒ¨é”™è¯¯
             return;
         }
 
         if (ctx->cache_idx >= LINE_CACHE_SIZE) flush_line_cache(ctx);
 
-        // Èç¹û´¥·¢·Ö¶Î£¬ÇÒµ±Ç°¶Î²»Îª¿Õ£¨±ÜÃâÁ¬Ğø·Ö¶Î²úÉú¿Õ¶Î£©
+        // å¦‚æœè§¦å‘åˆ†æ®µï¼Œä¸”å½“å‰æ®µä¸ä¸ºç©ºï¼ˆé¿å…è¿ç»­åˆ†æ®µäº§ç”Ÿç©ºæ®µï¼‰
         if (need_split && ctx->curr_seg_points > MIN_SEGMENT_COUNT) {
-            // 1. ½áÊøµ±Ç°¶Î
+            // 1. ç»“æŸå½“å‰æ®µ
             close_current_segment(ctx);
-            if (ctx->error != KML_OK) return; // ĞÂÔö£º¼ì²é´íÎó
-            // 2. ¿ªÆôĞÂ¶Î
+            if (ctx->error != KML_OK) return; // æ–°å¢ï¼šæ£€æŸ¥é”™è¯¯
+            // 2. å¼€å¯æ–°æ®µ
             start_new_segment(ctx);
 
-            // 3.º½ÏßÁ¬Ğø£¬ĞÂ¶ÎµÄÆğµãÓ¦¸ÃÊÇ CP µã±¾Éí  
+            // 3.èˆªçº¿è¿ç»­ï¼Œæ–°æ®µçš„èµ·ç‚¹åº”è¯¥æ˜¯ CP ç‚¹æœ¬èº«  
             ctx->line_cache[ctx->cache_idx++] = ctx->temp_point;
             ctx->curr_seg_points++;
         }
     }
 
-    // 4. ÖØÖÃ£¬ÎªÏÂÒ»¸öµã×ö×¼±¸
+    // 4. é‡ç½®ï¼Œä¸ºä¸‹ä¸€ä¸ªç‚¹åšå‡†å¤‡
     reset_temp_point(ctx);
 }
 
-/* ================== Îå¡¢ºËĞÄÂß¼­£ºXML ±êÇ©´¦Àí ================== */
+/* ================== äº”ã€æ ¸å¿ƒé€»è¾‘ï¼šXML æ ‡ç­¾å¤„ç† ================== */
 
-/* * ´¦Àí¿ªÊ¼±êÇ© (Handle Open Tag)
- * ´¥·¢Ê±»ú£ºÓöµ½ '>' ÇÒÊÇ¿ªÊ¼±êÇ©Ê± (Èç <LineString>)
+/* * å¤„ç†å¼€å§‹æ ‡ç­¾ (Handle Open Tag)
+ * è§¦å‘æ—¶æœºï¼šé‡åˆ° '>' ä¸”æ˜¯å¼€å§‹æ ‡ç­¾æ—¶ (å¦‚ <LineString>)
  */
 static void handle_tag_open(KmlCtx* ctx) {
     if (ctx->tag_len == 0) return;
     ctx->tag_buf[ctx->tag_len] = '\0';
     char* tag = ctx->tag_buf;
 
-    // ¿ìËÙ¹ıÂË£ººöÂÔ <?xml...> 
+    // å¿«é€Ÿè¿‡æ»¤ï¼šå¿½ç•¥ <?xml...> 
     if (tag[0] == '?' || tag[0] == '!') return;
 
-    /* ×´Ì¬ÇĞ»»Âß¼­ */
+    /* çŠ¶æ€åˆ‡æ¢é€»è¾‘ */
     if (strcmp(tag, "Placemark") == 0) {
         ctx->logic_ctx = STATE_CTX_PLACEMARK;
     }
     else if (ctx->logic_ctx == STATE_CTX_PLACEMARK) {
-        // Ö»ÓĞÔÚ Placemark ÄÚ²¿²Å¹ØĞÄ Point »ò LineString
+        // åªæœ‰åœ¨ Placemark å†…éƒ¨æ‰å…³å¿ƒ Point æˆ– LineString
         if (strcmp(tag, "Point") == 0) {
             ctx->logic_ctx = STATE_CTX_POINT;
         }
         else if (strcmp(tag, "LineString") == 0 || strcmp(tag, "Track") == 0 || strcmp(tag, "gx:Track") == 0) {
             ctx->logic_ctx = STATE_CTX_LINE;
 
-            // Èç¹ûÊÇÎÄ¼şµÄµÚÒ»ÌõÏß£¬³õÊ¼»¯×ÜÍ·²¿
+            // å¦‚æœæ˜¯æ–‡ä»¶çš„ç¬¬ä¸€æ¡çº¿ï¼Œåˆå§‹åŒ–æ€»å¤´éƒ¨
             if (ctx->total_segments == 0) {
                 if (fgetpos(ctx->fp_line, &ctx->global_header_pos) != 0) {
                     ctx->error = KML_ERR_SEEK;
-                    return; // ĞÂÔö£ºÊ§°ÜÊ±Ö±½Ó·µ»Ø
+                    return; // æ–°å¢ï¼šå¤±è´¥æ—¶ç›´æ¥è¿”å›
                 }
                 uint32_t zero = 0;
                 if (fwrite(&zero, sizeof(uint32_t), 1, ctx->fp_line) != 1) {
@@ -297,18 +297,18 @@ static void handle_tag_open(KmlCtx* ctx) {
                     return;
                 }
 
-                // Á¢¼´¿ªÊ¼µÚÒ»¶Î
+                // ç«‹å³å¼€å§‹ç¬¬ä¸€æ®µ
                 start_new_segment(ctx);
             }
         }
     }
 
-    // ¼ì²â×ø±êÊı¾İÇø¿ªÊ¼
-    // Í¬Ê±¼æÈİ KML ±ê×¼ (<coordinates>) ºÍ Google Earth À©Õ¹ (<gx:coord>)
+    // æ£€æµ‹åæ ‡æ•°æ®åŒºå¼€å§‹
+    // åŒæ—¶å…¼å®¹ KML æ ‡å‡† (<coordinates>) å’Œ Google Earth æ‰©å±• (<gx:coord>)
     if (strcmp(tag, "coordinates") == 0 || strcmp(tag, "gx:coord") == 0 || strcmp(tag, "coord") == 0) {
         if (ctx->logic_ctx == STATE_CTX_POINT || ctx->logic_ctx == STATE_CTX_LINE) {
-            ctx->logic_ctx_prev = ctx->logic_ctx; // ±¸·İ£ºÄãÊÇË­µÄ×ø±ê£¿
-            ctx->curr_state = STATE_COORD_PARSE;  // ÇĞ»»£º½øÈëÊı¾İ½âÎöÄ£Ê½
+            ctx->logic_ctx_prev = ctx->logic_ctx; // å¤‡ä»½ï¼šä½ æ˜¯è°çš„åæ ‡ï¼Ÿ
+            ctx->curr_state = STATE_COORD_PARSE;  // åˆ‡æ¢ï¼šè¿›å…¥æ•°æ®è§£ææ¨¡å¼
             reset_temp_point(ctx);
 
             if (strcmp(tag, "coord") == 0 || strcmp(tag, "gx:coord") == 0) {
@@ -321,14 +321,14 @@ static void handle_tag_open(KmlCtx* ctx) {
     }
 }
 
-/* * ´¦Àí½áÊø±êÇ© (Handle Close Tag)
- * ´¥·¢Ê±»ú£ºÓöµ½ '>' ÇÒÊÇ½áÊø±êÇ©Ê± (Èç </LineString>)
+/* * å¤„ç†ç»“æŸæ ‡ç­¾ (Handle Close Tag)
+ * è§¦å‘æ—¶æœºï¼šé‡åˆ° '>' ä¸”æ˜¯ç»“æŸæ ‡ç­¾æ—¶ (å¦‚ </LineString>)
  */
 static void handle_tag_close(KmlCtx* ctx) {
     ctx->tag_buf[ctx->tag_len] = '\0';
     char* tag = ctx->tag_buf;
 
-    /* ×´Ì¬»ØÍËÂß¼­ */
+    /* çŠ¶æ€å›é€€é€»è¾‘ */
     if (strcmp(tag, "Placemark") == 0) {
         ctx->logic_ctx = STATE_CTX_ROOT;
     }
@@ -341,93 +341,93 @@ static void handle_tag_close(KmlCtx* ctx) {
     }
 }
 
-/* ================== Áù¡¢Ö÷½âÎöÑ­»·Èë¿Ú ================== */
+/* ================== å…­ã€ä¸»è§£æå¾ªç¯å…¥å£ ================== */
 
 KmlError parse_kml_file(const char* input_file) {
-    //Ê¹ÓÃ¶Ñ·ÖÅä¿Õ¼ä
+    //ä½¿ç”¨å †åˆ†é…ç©ºé—´
     KmlCtx* ctx = (KmlCtx*)malloc(sizeof(KmlCtx));
     if (!ctx) return KML_ERR_INTERNAL;
     uint8_t* read_buf = NULL;
     size_t n_read;
-    int is_self_closing = 0; // ±ê¼ÇÊÇ·ñÎª <Point/> ÕâÖÖ×Ô±ÕºÏ±êÇ©
-    KmlError final_err = KML_OK; // ÓÃÓÚ±£´æ×îÖÕ´íÎóÂëµÄ¾Ö²¿±äÁ¿
-    // 1. ³õÊ¼»¯ÉÏÏÂÎÄ
+    int is_self_closing = 0; // æ ‡è®°æ˜¯å¦ä¸º <Point/> è¿™ç§è‡ªé—­åˆæ ‡ç­¾
+    KmlError final_err = KML_OK; // ç”¨äºä¿å­˜æœ€ç»ˆé”™è¯¯ç çš„å±€éƒ¨å˜é‡
+    // 1. åˆå§‹åŒ–ä¸Šä¸‹æ–‡
     memset(ctx, 0, sizeof(KmlCtx));
     ctx->curr_state = STATE_IDLE;
     ctx->logic_ctx = STATE_CTX_ROOT;
 
-    // 2. ´ò¿ªÎÄ¼ş
+    // 2. æ‰“å¼€æ–‡ä»¶
     FILE* fp_in = fopen(input_file, "rb");
     if (!fp_in) return KML_ERR_FILE_OPEN;
 
     ctx->fp_point = fopen(FILE_POINT_NAME, "wb");
     ctx->fp_line = fopen(FILE_LINE_NAME, "wb");
 
-    // ´íÎó´¦Àí£ºÈÎºÎÎÄ¼ş´ò¿ªÊ§°Ü¶¼ĞèÇåÀí
+    // é”™è¯¯å¤„ç†ï¼šä»»ä½•æ–‡ä»¶æ‰“å¼€å¤±è´¥éƒ½éœ€æ¸…ç†
     if (!ctx->fp_point || !ctx->fp_line) {
-        ctx->error = KML_ERR_FILE_OPEN; // ¼ÇÂ¼´íÎóÒÔ±ãÍ³Ò»´¦Àí
+        ctx->error = KML_ERR_FILE_OPEN; // è®°å½•é”™è¯¯ä»¥ä¾¿ç»Ÿä¸€å¤„ç†
         goto cleanup;
     }
 
-    // 3. ·ÖÅä¶ÁÈ¡»º³åÇø (¿É¸ù¾İÏµÍ³Çé¿ö¸ÄÎª¾²Ì¬Êı×é)
+    // 3. åˆ†é…è¯»å–ç¼“å†²åŒº (å¯æ ¹æ®ç³»ç»Ÿæƒ…å†µæ”¹ä¸ºé™æ€æ•°ç»„)
     read_buf = (uint8_t*)malloc(READ_BUF_SIZE);
     if (!read_buf) {
         ctx->error = KML_ERR_INTERNAL;
         goto cleanup;
     }
 
-    // 4. Á÷Ê½´¦Àí´óÑ­»·
+    // 4. æµå¼å¤„ç†å¤§å¾ªç¯
     while ((n_read = fread(read_buf, 1, READ_BUF_SIZE, fp_in)) > 0) {
         for (size_t i = 0; i < n_read; i++) {
-            if (ctx->error != KML_OK) goto cleanup; // ¼ì²âµ½ IO ´íÎóÁ¢¼´Í£Ö¹
+            if (ctx->error != KML_OK) goto cleanup; // æ£€æµ‹åˆ° IO é”™è¯¯ç«‹å³åœæ­¢
 
             char c = read_buf[i];
 
             // ---------------------------------------------------------
-            // ºËĞÄ×´Ì¬»úÉè¼Æ£º·ÖÎª "Êı¾İÁ÷Ä£Ê½" ºÍ "±êÇ©Ä£Ê½"
+            // æ ¸å¿ƒçŠ¶æ€æœºè®¾è®¡ï¼šåˆ†ä¸º "æ•°æ®æµæ¨¡å¼" å’Œ "æ ‡ç­¾æ¨¡å¼"
             // ---------------------------------------------------------
 
-            // ·ÖÖ§ A: ×ø±êÊı¾İ½âÎöÄ£Ê½ (ĞÔÄÜÃô¸ĞÂ·¾¶)
-            // Ò»µ©½øÈë <coordinates>£¬ÎÒÃÇ¾Í²»ÔÙ½âÎö XML ½á¹¹£¬¶øÊÇ×¨×¢½âÎö "120.1,30.2 120.2..."
+            // åˆ†æ”¯ A: åæ ‡æ•°æ®è§£ææ¨¡å¼ (æ€§èƒ½æ•æ„Ÿè·¯å¾„)
+            // ä¸€æ—¦è¿›å…¥ <coordinates>ï¼Œæˆ‘ä»¬å°±ä¸å†è§£æ XML ç»“æ„ï¼Œè€Œæ˜¯ä¸“æ³¨è§£æ "120.1,30.2 120.2..."
             if (ctx->curr_state == STATE_COORD_PARSE) {
                 if (c == '<') {
-                    // Óöµ½ '<' ÒâÎ¶×Å×ø±êÇø½áÊøÁË (¼´Ê¹ÊÇ </coordinates>)
+                    // é‡åˆ° '<' æ„å‘³ç€åæ ‡åŒºç»“æŸäº† (å³ä½¿æ˜¯ </coordinates>)
 
-                    // 1. Ìá½»²ĞÁôÊı¾İ (·ÀÖ¹ÀàËÆ "100,20<" µÄ±ß½çÇé¿ö)
+                    // 1. æäº¤æ®‹ç•™æ•°æ® (é˜²æ­¢ç±»ä¼¼ "100,20<" çš„è¾¹ç•Œæƒ…å†µ)
                     if (ctx->has_valid_num) commit_point(ctx);
 
-                    // 2. ×´Ì¬Ç¨ÒÆ£ºÍË³öÊı¾İÄ£Ê½£¬×¼±¸½âÎö½áÊø±êÇ©
+                    // 2. çŠ¶æ€è¿ç§»ï¼šé€€å‡ºæ•°æ®æ¨¡å¼ï¼Œå‡†å¤‡è§£æç»“æŸæ ‡ç­¾
                     ctx->logic_ctx = ctx->logic_ctx_prev;
                     ctx->curr_state = STATE_TAG_NAME;
                     ctx->tag_len = 0;
                     is_self_closing = 0;
                 }
                 else if (c == ',' || isspace((int)c)) {
-                    // ·Ö¸ô·û£ºÌá½»µ±Ç°Êı×Ö
+                    // åˆ†éš”ç¬¦ï¼šæäº¤å½“å‰æ•°å­—
                     commit_number(ctx);
                     if (isspace((int)c)) {
-                        // ÔÚ±ê×¼kml¸ñÊ½ÏÂ¿Õ¸ñ/»»ĞĞÒâÎ¶×ÅÒ»¸ö Point ½áÊø (Ç°ÌáÊÇÒÑÄÃµ½¾­Î³¶È)
+                        // åœ¨æ ‡å‡†kmlæ ¼å¼ä¸‹ç©ºæ ¼/æ¢è¡Œæ„å‘³ç€ä¸€ä¸ª Point ç»“æŸ (å‰ææ˜¯å·²æ‹¿åˆ°ç»çº¬åº¦)
                         if (!ctx->is_gx_coord) {
                             if (ctx->coord_comp_idx > 0) commit_point(ctx);
                         }
                     }
                 }
                 else {
-                    // ÊÕ¼¯Êı×Ö×Ö·û
+                    // æ”¶é›†æ•°å­—å­—ç¬¦
                     if (ctx->num_len < NUM_BUF_SIZE - 1) {
-                        // ¼òµ¥µÄ°×Ãûµ¥¹ıÂË£¬È·±£ atof °²È«
+                        // ç®€å•çš„ç™½åå•è¿‡æ»¤ï¼Œç¡®ä¿ atof å®‰å…¨
                         if ((c >= '0' && c <= '9') || c == '.' || c == '-' || c == '+' || c == 'e' || c == 'E') {
                             ctx->num_buf[ctx->num_len++] = c;
                             ctx->has_valid_num = 1;
                         }
                     }
                 }
-                continue; // ÔÚÊı¾İÄ£Ê½ÏÂ£¬Ö±½ÓÌø¹ıºóÃæµÄ XML Âß¼­
+                continue; // åœ¨æ•°æ®æ¨¡å¼ä¸‹ï¼Œç›´æ¥è·³è¿‡åé¢çš„ XML é€»è¾‘
             }
 
-            // ·ÖÖ§ B: XML ½á¹¹½âÎöÄ£Ê½
+            // åˆ†æ”¯ B: XML ç»“æ„è§£ææ¨¡å¼
             switch (ctx->curr_state) {
-            case STATE_IDLE: // µÈ´ı '<'
+            case STATE_IDLE: // ç­‰å¾… '<'
                 if (c == '<') {
                     ctx->curr_state = STATE_TAG_NAME;
                     ctx->tag_len = 0;
@@ -435,40 +435,40 @@ KmlError parse_kml_file(const char* input_file) {
                 }
                 break;
 
-            case STATE_TAG_NAME: // ÕıÔÚ¶Á±êÇ©Ãû
+            case STATE_TAG_NAME: // æ­£åœ¨è¯»æ ‡ç­¾å
                 if (c == '>') {
-                    // ±êÇ©½áÊø£º<Tag>
+                    // æ ‡ç­¾ç»“æŸï¼š<Tag>
 
-                    if (is_self_closing) handle_tag_close(ctx); // ´¦Àí <Tag/>
+                    if (is_self_closing) handle_tag_close(ctx); // å¤„ç† <Tag/>
                     else handle_tag_open(ctx);
-                    // Èç¹ûÃ»½øÈë×ø±êÄ£Ê½£¬¾Í»Øµ½¿ÕÏĞ
+                    // å¦‚æœæ²¡è¿›å…¥åæ ‡æ¨¡å¼ï¼Œå°±å›åˆ°ç©ºé—²
                     if (ctx->curr_state != STATE_COORD_PARSE) {
                         ctx->curr_state = STATE_IDLE;
                     }
                 }
                 else if (isspace((int)c)) {
-                    // Óöµ½¿Õ¸ñ£º<Tag attr...>
-                    handle_tag_open(ctx); // ´ËÊ±±êÇ©ÃûÒÑÍêÕû£¬ÏÈ´¦Àí
-                    ctx->curr_state = STATE_ATTR_SKIP; // È»ºóÈ¥Ìø¹ıÊôĞÔ
+                    // é‡åˆ°ç©ºæ ¼ï¼š<Tag attr...>
+                    handle_tag_open(ctx); // æ­¤æ—¶æ ‡ç­¾åå·²å®Œæ•´ï¼Œå…ˆå¤„ç†
+                    ctx->curr_state = STATE_ATTR_SKIP; // ç„¶åå»è·³è¿‡å±æ€§
                 }
                 else if (c == '/') {
                     if (ctx->tag_len == 0) {
-                        ctx->curr_state = STATE_TAG_END_NAME; // ÊÇ½áÊø±êÇ© </
+                        ctx->curr_state = STATE_TAG_END_NAME; // æ˜¯ç»“æŸæ ‡ç­¾ </
                     }
                     else {
-                        is_self_closing = 1; // ÊÇ×Ô±ÕºÏ±êÇ© <Tag/
+                        is_self_closing = 1; // æ˜¯è‡ªé—­åˆæ ‡ç­¾ <Tag/
                     }
                 }
                 else {
-                    // ¼ÇÂ¼±êÇ©Ãû£¬·ÀÖ¹»º³åÇøÒç³ö
+                    // è®°å½•æ ‡ç­¾åï¼Œé˜²æ­¢ç¼“å†²åŒºæº¢å‡º
                     if (ctx->tag_len < TAG_BUF_SIZE - 1) {
                         ctx->tag_buf[ctx->tag_len++] = c;
                     }
                 }
                 break;
 
-            case STATE_ATTR_SKIP: // ÊôĞÔÌø¹ıÄ£Ê½
-                // ÎÒÃÇ²»½âÎöÊôĞÔ£¬Ö»µÈ´ı '>' ½áÊø
+            case STATE_ATTR_SKIP: // å±æ€§è·³è¿‡æ¨¡å¼
+                // æˆ‘ä»¬ä¸è§£æå±æ€§ï¼Œåªç­‰å¾… '>' ç»“æŸ
                 if (c == '>') {
                     if (is_self_closing) handle_tag_close(ctx);
                     if (ctx->curr_state != STATE_COORD_PARSE) {
@@ -480,7 +480,7 @@ KmlError parse_kml_file(const char* input_file) {
                 }
                 break;
 
-            case STATE_TAG_END_NAME: // ÕıÔÚ¶Á½áÊø±êÇ© </Tag...
+            case STATE_TAG_END_NAME: // æ­£åœ¨è¯»ç»“æŸæ ‡ç­¾ </Tag...
                 if (c == '>') {
                     handle_tag_close(ctx);
                     ctx->curr_state = STATE_IDLE;
@@ -499,20 +499,20 @@ KmlError parse_kml_file(const char* input_file) {
         }
     }
 
-    // ¼ì²éÊÇ·ñÓĞÓ²¼ş/ÏµÍ³¼¶µÄ¶ÁÈ¡´íÎó
+    // æ£€æŸ¥æ˜¯å¦æœ‰ç¡¬ä»¶/ç³»ç»Ÿçº§çš„è¯»å–é”™è¯¯
     if (ferror(fp_in)) {
         ctx->error = KML_ERR_IO_READ;
         goto cleanup;
     }
 
 
-    // --- ½áÊø´¦Àí ---
-   // 1. ¹Ø±Õ×îºóÒ»¶Î
+    // --- ç»“æŸå¤„ç† ---
+   // 1. å…³é—­æœ€åä¸€æ®µ
     if (ctx->curr_seg_points > MIN_SEGMENT_COUNT) {
         close_current_segment(ctx);
     }
 
-    // 2. »ØÌîÎÄ¼ş×ÜÍ·²¿µÄ Total Segments
+    // 2. å›å¡«æ–‡ä»¶æ€»å¤´éƒ¨çš„ Total Segments
     if (ctx->fp_line && ctx->error == KML_OK) {
         fpos_t end_pos;
         if (fgetpos(ctx->fp_line, &end_pos) == 0) {
@@ -530,7 +530,7 @@ KmlError parse_kml_file(const char* input_file) {
     }
 
 cleanup:
-    /* ×ÊÔ´ÊÍ·ÅÓëÇåÀí */
+    /* èµ„æºé‡Šæ”¾ä¸æ¸…ç† */
     if (ctx) {
         final_err = ctx->error;
     }
@@ -543,11 +543,11 @@ cleanup:
     if (ctx) {
         if (ctx->fp_point) fclose(ctx->fp_point);
         if (ctx->fp_line) fclose(ctx->fp_line);
-        free(ctx); // ÊÍ·Å½á¹¹ÌåÄÚ´æ
-        ctx = NULL; // ·ÀÖ¹Ğü¿ÕÖ¸Õë
+        free(ctx); // é‡Šæ”¾ç»“æ„ä½“å†…å­˜
+        ctx = NULL; // é˜²æ­¢æ‚¬ç©ºæŒ‡é’ˆ
     }
 
-    // Èç¹û½âÎöÖĞÍ¾Ê§°Ü£¬É¾³ıÉú³ÉµÄÀ¬»øÎÄ¼ş
+    // å¦‚æœè§£æä¸­é€”å¤±è´¥ï¼Œåˆ é™¤ç”Ÿæˆçš„åƒåœ¾æ–‡ä»¶
     if (final_err != KML_OK) {
         remove(FILE_POINT_NAME);
         remove(FILE_LINE_NAME);
@@ -558,7 +558,7 @@ cleanup:
 
 
 /*
-* ¶Ô·Ö¶ÎÏß¶ÎÎÄ¼ş½øĞĞÂË²¨£¬È·±£Ã¿¸ö·Ö¶ÎµÄµãÊı²»Òª³¬¹ıãĞÖµ
+* å¯¹åˆ†æ®µçº¿æ®µæ–‡ä»¶è¿›è¡Œæ»¤æ³¢ï¼Œç¡®ä¿æ¯ä¸ªåˆ†æ®µçš„ç‚¹æ•°ä¸è¦è¶…è¿‡é˜ˆå€¼
 */
 KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) {
     FILE* fp_src = fopen(src_file_path, "rb");
@@ -572,15 +572,15 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
     }
     uint16_t write_idx;
     uint32_t total_segments = 0;
-    //ĞŞ¸ÄÎª¶ÑÉÏ·ÖÅäÄÚ´æ
+    //ä¿®æ”¹ä¸ºå †ä¸Šåˆ†é…å†…å­˜
     InRaceModel::GeoPoint* read_cache = NULL;
     InRaceModel::GeoPoint* write_cache = NULL;
-    // ¶ÁÈ¡×Ü¶ÎÊı
+    // è¯»å–æ€»æ®µæ•°
     if (fread(&total_segments, sizeof(uint32_t), 1, fp_src) != 1) {
         ret_error = KML_ERR_IO_READ;
         goto error_cleanup;
     }
-    // Ğ´Èë×Ü¶ÎÊı
+    // å†™å…¥æ€»æ®µæ•°
     if (fwrite(&total_segments, sizeof(uint32_t), 1, fp_dst) != 1) {
         ret_error = KML_ERR_IO_WRITE;
         goto error_cleanup;
@@ -589,17 +589,17 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
     read_cache = (InRaceModel::GeoPoint*)malloc(sizeof(InRaceModel::GeoPoint) * LINE_CACHE_SIZE);
     write_cache = (InRaceModel::GeoPoint*)malloc(sizeof(InRaceModel::GeoPoint) * LINE_CACHE_SIZE);
     if (!read_cache || !write_cache) {
-        ret_error = KML_ERR_INTERNAL; // ÄÚ´æ²»×ã
+        ret_error = KML_ERR_INTERNAL; // å†…å­˜ä¸è¶³
         goto error_cleanup;
     }
     /*
-    // Õ»ÉÏÄÚ´æ·ÖÅä (Ô¼ 3KB)
+    // æ ˆä¸Šå†…å­˜åˆ†é… (çº¦ 3KB)
     GeoPoint read_cache[LINE_CACHE_SIZE];
     GeoPoint write_cache[LINE_CACHE_SIZE];
     */
     write_idx = 0;
 
-    // Öğ¶Î´¦Àí
+    // é€æ®µå¤„ç†
     for (uint32_t i = 0; i < total_segments; i++) {
         uint32_t src_count = 0;
         if (fread(&src_count, sizeof(uint32_t), 1, fp_src) != 1) {
@@ -607,14 +607,14 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
             goto error_cleanup;
         }
 
-        // ¼ÇÂ¼»ØÌîÎ»ÖÃ
+        // è®°å½•å›å¡«ä½ç½®
         fpos_t segment_head_pos;
         if (fgetpos(fp_dst, &segment_head_pos) != 0) {
             ret_error = KML_ERR_SEEK;
             goto error_cleanup;
         }
 
-        // Ğ´Õ¼Î»·û
+        // å†™å ä½ç¬¦
         uint32_t placeholder = 0;
         if (fwrite(&placeholder, sizeof(uint32_t), 1, fp_dst) != 1) {
             ret_error = KML_ERR_IO_WRITE;
@@ -622,11 +622,11 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
         }
 
         uint32_t dst_count = 0;
-        write_idx = 0; // Ã¿¸öĞÂ¶Î¿ªÊ¼Ê±£¬ÖØÖÃĞ´»º´æË÷Òı
+        write_idx = 0; // æ¯ä¸ªæ–°æ®µå¼€å§‹æ—¶ï¼Œé‡ç½®å†™ç¼“å­˜ç´¢å¼•
 
-        // === ²ßÂÔ·ÖÖ§ ===
+        // === ç­–ç•¥åˆ†æ”¯ ===
         if (src_count <= MAX_POINTS_PER_SEGMENT) {
-            /* ³¡¾° A: Ö±½Ó¸´ÖÆ */
+            /* åœºæ™¯ A: ç›´æ¥å¤åˆ¶ */
             uint32_t remain = src_count;
             while (remain > 0) {
                 uint16_t chunk = (remain > LINE_CACHE_SIZE) ? LINE_CACHE_SIZE : (uint16_t)remain;
@@ -636,7 +636,7 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
                     goto error_cleanup;
                 }
 
-                // Í³Ò»Ê¹ÓÃ write_cache Ğ´Èë
+                // ç»Ÿä¸€ä½¿ç”¨ write_cache å†™å…¥
                 if (write_idx + chunk > LINE_CACHE_SIZE) {
                     if (fwrite(write_cache, sizeof(InRaceModel::GeoPoint), write_idx, fp_dst) != write_idx) {
                         ret_error = KML_ERR_IO_WRITE;
@@ -652,7 +652,7 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
             dst_count = src_count;
         }
         else {
-            /* ³¡¾° B: ¾ùÔÈ³éÏ¡ */
+            /* åœºæ™¯ B: å‡åŒ€æŠ½ç¨€ */
             if (MAX_POINTS_PER_SEGMENT <= 1) {
                 ret_error = KML_ERR_INTERNAL;
                 goto error_cleanup;
@@ -661,7 +661,7 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
             float step = (float)(src_count - 1) / (float)(MAX_POINTS_PER_SEGMENT - 1);
             float next_sample_idx = 0.0f;
             uint32_t processed = 0;
-            uint8_t is_last_point_processed = 0; // ĞÂÔö£º±ê¼ÇÎ²µãÊÇ·ñÒÑ´¦Àí
+            uint8_t is_last_point_processed = 0; // æ–°å¢ï¼šæ ‡è®°å°¾ç‚¹æ˜¯å¦å·²å¤„ç†
             while (processed < src_count) {
                 uint32_t remain = src_count - processed;
                 uint16_t chunk = (remain > LINE_CACHE_SIZE) ? LINE_CACHE_SIZE : (uint16_t)remain;
@@ -675,20 +675,20 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
                     uint32_t global_idx = processed + k;
                     int is_last_point = (global_idx == src_count - 1);
 
-                    // ÅĞ¶¨Âß¼­£º±£Áôµ±Ç°µãµÄÌõ¼ş
+                    // åˆ¤å®šé€»è¾‘ï¼šä¿ç•™å½“å‰ç‚¹çš„æ¡ä»¶
                     if (is_last_point || (float)global_idx >= next_sample_idx) {
-                        // ºËĞÄĞŞ¸Ä£ºÔÊĞí×î¶à MAX+1 ¸öµã
+                        // æ ¸å¿ƒä¿®æ”¹ï¼šå…è®¸æœ€å¤š MAX+1 ä¸ªç‚¹
                         if (dst_count <= MAX_POINTS_PER_SEGMENT) {
                             write_cache[write_idx++] = read_cache[k];
                             dst_count++;
                             is_last_point_processed = is_last_point ? 1 : is_last_point_processed;
-                            // ·ÇÎ²µãÊ±ÍÆ½ø²ÉÑùË÷Òı
+                            // éå°¾ç‚¹æ—¶æ¨è¿›é‡‡æ ·ç´¢å¼•
                             if (!is_last_point) {
                                 next_sample_idx += step;
                             }
                         }
 
-                        // »º´æÂú£¬Ë¢ÅÌ
+                        // ç¼“å­˜æ»¡ï¼Œåˆ·ç›˜
                         if (write_idx >= LINE_CACHE_SIZE) {
                             if (fwrite(write_cache, sizeof(InRaceModel::GeoPoint), write_idx, fp_dst) != write_idx) {
                                 ret_error = KML_ERR_IO_WRITE;
@@ -702,7 +702,7 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
             }
         }
 
-        // Í³Ò»Ë¢ÈëÊ£Óà»º´æ (ÎŞÂÛ³¡¾°A»¹ÊÇB)
+        // ç»Ÿä¸€åˆ·å…¥å‰©ä½™ç¼“å­˜ (æ— è®ºåœºæ™¯Aè¿˜æ˜¯B)
         if (write_idx > 0) {
             if (fwrite(write_cache, sizeof(InRaceModel::GeoPoint), write_idx, fp_dst) != write_idx) {
                 ret_error = KML_ERR_IO_WRITE;
@@ -711,7 +711,7 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
             write_idx = 0;
         }
 
-        // »ØÌîµãÊı
+        // å›å¡«ç‚¹æ•°
         fpos_t end_pos;
         if (fgetpos(fp_dst, &end_pos) != 0) { ret_error = KML_ERR_SEEK; goto error_cleanup; }
         if (fsetpos(fp_dst, &segment_head_pos) != 0) { ret_error = KML_ERR_SEEK; goto error_cleanup; }
@@ -725,12 +725,12 @@ KmlError filter_kml_lines(const char* src_file_path, const char* dst_file_path) 
     write_cache = NULL;
     fclose(fp_src);
     fclose(fp_dst);
-    fp_src = NULL; // ·ÀÖ¹ºóĞøÎóÓÃ
+    fp_src = NULL; // é˜²æ­¢åç»­è¯¯ç”¨
     fp_dst = NULL;
 
-    // ÎÄ¼şÌæ»»
+    // æ–‡ä»¶æ›¿æ¢
     if (remove(src_file_path) != 0) {
-        ret_error = KML_ERR_IO_WRITE; // ÎŞ·¨É¾³ı¾ÉÎÄ¼ş
+        ret_error = KML_ERR_IO_WRITE; // æ— æ³•åˆ é™¤æ—§æ–‡ä»¶
         goto error_cleanup_no_src_dst;
     }
     if (rename(dst_file_path, src_file_path) != 0) {
@@ -747,20 +747,20 @@ error_cleanup:
     if (fp_dst) fclose(fp_dst);
 
 error_cleanup_no_src_dst:
-    remove(dst_file_path); // Ê§°ÜÊ±ÇåÀí²úÉúµÄÁÙÊ±ÎÄ¼ş
+    remove(dst_file_path); // å¤±è´¥æ—¶æ¸…ç†äº§ç”Ÿçš„ä¸´æ—¶æ–‡ä»¶
     return ret_error;
 }
 
 
 /**
- * @brief ÑéÖ¤PointÎÄ¼ş£¨Á÷Ê½¶ÁÈ¡£¬²»Õ¼ÓÃRAM£©
+ * @brief éªŒè¯Pointæ–‡ä»¶ï¼ˆæµå¼è¯»å–ï¼Œä¸å ç”¨RAMï¼‰
  */
 void verify_point_bin_stream(const char* file_path) {
     printf("\n=== Checking Point File: %s ===\n", file_path);
     FILE* fp = fopen(file_path, "rb");
     if (!fp) { perror("Open failed"); return; }
 
-    // 1. »ñÈ¡ÎÄ¼ş´óĞ¡ºÍ×ÜµãÊı
+    // 1. è·å–æ–‡ä»¶å¤§å°å’Œæ€»ç‚¹æ•°
     fseek(fp, 0, SEEK_END);
     long file_size = ftell(fp);
     size_t total_points = file_size / sizeof(InRaceModel::GeoPoint);
@@ -771,7 +771,7 @@ void verify_point_bin_stream(const char* file_path) {
     InRaceModel::GeoPoint pt;
     rewind(fp);
 
-    // 2. ´òÓ¡
+    // 2. æ‰“å°
    // printf("--- Head (First 10) ---\n");
     for (size_t i = 0; i < total_points; i++) {
         fread(&pt, sizeof(InRaceModel::GeoPoint), 1, fp);
@@ -781,15 +781,15 @@ void verify_point_bin_stream(const char* file_path) {
 }
 
 /**
- * @brief ´òÓ¡µ¥¸öµã¸¨Öúº¯Êı
+ * @brief æ‰“å°å•ä¸ªç‚¹è¾…åŠ©å‡½æ•°
  */
 static void print_point(const char* label, size_t index, InRaceModel::GeoPoint p) {
     printf("%s[%zu] Lon: %.6f, Lat: %.6f, Alt: %.2f\n", label, index, p.lon, p.lat, p.alt);
 }
 
 /**
- * @brief ÑéÖ¤ Line ÎÄ¼ş (ĞÂ¸ñÊ½£ºHeader + Array)
- * ¸ñÊ½£º[TotalCount (4B)] + [GeoPoint 1] + [GeoPoint 2] ...
+ * @brief éªŒè¯ Line æ–‡ä»¶ (æ–°æ ¼å¼ï¼šHeader + Array)
+ * æ ¼å¼ï¼š[TotalCount (4B)] + [GeoPoint 1] + [GeoPoint 2] ...
  */
 void verify_line_bin_fixed(const char* file_path) {
     printf("\n=== Checking Line File (Header Mode): %s ===\n", file_path);
@@ -800,7 +800,7 @@ void verify_line_bin_fixed(const char* file_path) {
         return;
     }
 
-    // 1. ¶ÁÈ¡ÎÄ¼şÍ·µÄ×ÜµãÊı
+    // 1. è¯»å–æ–‡ä»¶å¤´çš„æ€»ç‚¹æ•°
     uint32_t total_points = 0;
     if (fread(&total_points, sizeof(uint32_t), 1, fp) != 1) {
         printf("Error: File too short, cannot read header.\n");
@@ -810,25 +810,25 @@ void verify_line_bin_fixed(const char* file_path) {
 
     printf("Header says Total Points: %u\n", total_points);
 
-    // (¿ÉÑ¡) Ğ£ÑéÎÄ¼şÊµ¼Ê´óĞ¡ÊÇ·ñÆ¥Åä
-    // ÀíÂÛ´óĞ¡ = 4×Ö½ÚÍ· + µãÊı * 12×Ö½Ú
+    // (å¯é€‰) æ ¡éªŒæ–‡ä»¶å®é™…å¤§å°æ˜¯å¦åŒ¹é…
+    // ç†è®ºå¤§å° = 4å­—èŠ‚å¤´ + ç‚¹æ•° * 12å­—èŠ‚
     long expected_size = sizeof(uint32_t) + (long)total_points * sizeof(InRaceModel::GeoPoint);
     fseek(fp, 0, SEEK_END);
     long actual_size = ftell(fp);
     if (actual_size != expected_size) {
         printf("Warning: File size mismatch! Expected %ld bytes, got %ld bytes.\n", expected_size, actual_size);
-        // ×¢Òâ£ºÈç¹û²»Æ¥Åä£¬ÎÒÃÇÈÔÈ»³¢ÊÔ¶ÁÈ¡£¬µ«ÔÚÉú²ú»·¾³ÖĞÕâÍ¨³£ÒâÎ¶×ÅÎÄ¼şËğ»µ
+        // æ³¨æ„ï¼šå¦‚æœä¸åŒ¹é…ï¼Œæˆ‘ä»¬ä»ç„¶å°è¯•è¯»å–ï¼Œä½†åœ¨ç”Ÿäº§ç¯å¢ƒä¸­è¿™é€šå¸¸æ„å‘³ç€æ–‡ä»¶æŸå
     }
 
-    // Èç¹ûÃ»ÓĞµã£¬Ö±½ÓÍË³ö
+    // å¦‚æœæ²¡æœ‰ç‚¹ï¼Œç›´æ¥é€€å‡º
     if (total_points == 0) {
         fclose(fp);
         return;
     }
 
-    // 2. ´òÓ¡Ç° 10 ¸öµã
-    // ÎÄ¼şÖ¸ÕëÏÖÔÚÕıºÃÎ»ÓÚ Header Ö®ºó (Æ«ÒÆÁ¿ 4)£¬Ö±½Ó¶ÁÈ¡¼´¿É
-    fseek(fp, sizeof(uint32_t), SEEK_SET); // È·±£Ö¸ÕëÔÚÊı¾İÇø¿ªÍ·
+    // 2. æ‰“å°å‰ 10 ä¸ªç‚¹
+    // æ–‡ä»¶æŒ‡é’ˆç°åœ¨æ­£å¥½ä½äº Header ä¹‹å (åç§»é‡ 4)ï¼Œç›´æ¥è¯»å–å³å¯
+    fseek(fp, sizeof(uint32_t), SEEK_SET); // ç¡®ä¿æŒ‡é’ˆåœ¨æ•°æ®åŒºå¼€å¤´
 
     printf("--- Head (First 10) ---\n");
     size_t count_to_read = (total_points < 10) ? total_points : 10;
@@ -839,20 +839,20 @@ void verify_line_bin_fixed(const char* file_path) {
         print_point("H", i, pt);
     }
 
-    // 3. ´òÓ¡ºó 10 ¸öµã
+    // 3. æ‰“å°å 10 ä¸ªç‚¹
     if (total_points > 10) {
         printf("--- Tail (Last 10) ---\n");
 
-        // ¼ÆËãÆ«ÒÆÁ¿£ºHeader´óĞ¡ + (×ÜµãÊı - 10) * µã´óĞ¡
+        // è®¡ç®—åç§»é‡ï¼šHeaderå¤§å° + (æ€»ç‚¹æ•° - 10) * ç‚¹å¤§å°
         long offset = sizeof(uint32_t) + (long)((total_points - 10) * sizeof(InRaceModel::GeoPoint));
 
-        // Ö±½ÓÌø×ªµ½µ¹ÊıµÚ10¸öµãµÄÎ»ÖÃ
+        // ç›´æ¥è·³è½¬åˆ°å€’æ•°ç¬¬10ä¸ªç‚¹çš„ä½ç½®
         fseek(fp, offset, SEEK_SET);
 
         for (size_t i = 0; i < 10; i++) {
-            // ¶ÁÈ¡²¢´òÓ¡
+            // è¯»å–å¹¶æ‰“å°
             if (fread(&pt, sizeof(InRaceModel::GeoPoint), 1, fp) == 1) {
-                // ¼ÆËã¸ÃµãµÄÈ«¾ÖË÷Òı
+                // è®¡ç®—è¯¥ç‚¹çš„å…¨å±€ç´¢å¼•
                 size_t global_idx = total_points - 10 + i;
                 print_point("T", global_idx, pt);
             }
@@ -870,7 +870,7 @@ void verify_line_bin_segmented(const char* file_path) {
         return;
     }
 
-    // 1. ¶ÁÈ¡×Ü¶ÎÊı
+    // 1. è¯»å–æ€»æ®µæ•°
     uint32_t total_segs = 0;
     if (fread(&total_segs, sizeof(uint32_t), 1, fp) != 1) {
         printf("Error: Failed to read total segments\n");
@@ -879,7 +879,7 @@ void verify_line_bin_segmented(const char* file_path) {
     }
     printf("Total Segments: %u\n", total_segs);
 
-    // 2. ±éÀúÃ¿Ò»¶Î
+    // 2. éå†æ¯ä¸€æ®µ
     for (uint32_t s = 0; s < total_segs; s++) {
         uint32_t pts_in_seg = 0;
         if (fread(&pts_in_seg, sizeof(uint32_t), 1, fp) != 1) {
@@ -889,7 +889,7 @@ void verify_line_bin_segmented(const char* file_path) {
         }
         printf("  Segment %u: %u points\n", s + 1, pts_in_seg);
 
-        // Ìø¹ıµãÊı¾İ£¬»òÕß´òÓ¡Ê×Î²µã
+        // è·³è¿‡ç‚¹æ•°æ®ï¼Œæˆ–è€…æ‰“å°é¦–å°¾ç‚¹
         if (pts_in_seg > 0) {
             InRaceModel::GeoPoint p;
             if (fread(&p, sizeof(InRaceModel::GeoPoint), 1, fp) != 1) {
@@ -899,7 +899,7 @@ void verify_line_bin_segmented(const char* file_path) {
             }
             printf("    Start: %.6f, %.6f\n", p.lon, p.lat);
 
-            // Ìø¹ıÖĞ¼äµÄµã
+            // è·³è¿‡ä¸­é—´çš„ç‚¹
             if (pts_in_seg > 1) {
                 if (fseek(fp, (pts_in_seg - 2) * sizeof(InRaceModel::GeoPoint), SEEK_CUR) != 0) {
                     printf("Error: Failed to seek in segment %u\n", s + 1);
@@ -921,14 +921,14 @@ void verify_line_bin_segmented(const char* file_path) {
 
 
 
-//----------------Êı¾İ´¦Àíº¯Êı-----------------------------------//
+//----------------æ•°æ®å¤„ç†å‡½æ•°-----------------------------------//
 
-//º£Â×¹«Ê½£¬Á½µãÖ®¼äµÄ¾­Î³¶ÈÊı¾İ×ª»¯Îª»¡¶È£¬ÓÃÓÚºóĞø¼ÆËã¾àÀë
+//æµ·ä¼¦å…¬å¼ï¼Œä¸¤ç‚¹ä¹‹é—´çš„ç»çº¬åº¦æ•°æ®è½¬åŒ–ä¸ºå¼§åº¦ï¼Œç”¨äºåç»­è®¡ç®—è·ç¦»
 inline float deg2rad(float deg) {
     return deg * 3.1415926535f / 180.0f;
 }
 
-//¼ÆËãÁ½¾­Î³¶ÈÖ®¼äµÄ¾àÀë£¬3D¾àÀë
+//è®¡ç®—ä¸¤ç»çº¬åº¦ä¹‹é—´çš„è·ç¦»ï¼Œ3Dè·ç¦»
 float distanceMeters(float lat1, float lon1, float alt1,float lat2, float lon2, float alt2)
 {
 
@@ -950,7 +950,7 @@ float distanceMeters(float lat1, float lon1, float alt1,float lat2, float lon2, 
     return Distance3D;
 }
 
-//¼ÆËãÁ½¾­Î³¶ÈÖ®¼äµÄ¾àÀë£¬2D¾àÀë
+//è®¡ç®—ä¸¤ç»çº¬åº¦ä¹‹é—´çš„è·ç¦»ï¼Œ2Dè·ç¦»
 float distanceMeters(float lat1, float lon1, float lat2, float lon2)
 {
     const float dLat = deg2rad(lat2 - lat1);
@@ -965,13 +965,13 @@ float distanceMeters(float lat1, float lon1, float lat2, float lon2)
     return EARTH_R * c;
 }
 
-//¼ÆËãÁ½¾­Î³¶ÈÖ®¼äµÄÆÂ¶È,ÓÃÓÚÅĞ¶ÏÊÇ·ñ¼ÆËã3D¾àÀë
+//è®¡ç®—ä¸¤ç»çº¬åº¦ä¹‹é—´çš„å¡åº¦,ç”¨äºåˆ¤æ–­æ˜¯å¦è®¡ç®—3Dè·ç¦»
 bool countGrade(float lat1, float lon1, float alt1, float lat2, float lon2, float alt2) {
 
     float delta_alt = sqrtf((alt2 - alt1) * (alt2 - alt1));
     float delta_distance = distanceMeters(lat1, lon1, lat2, lon2);
 
-    //ÅĞ¶ÏµãÖ±½ÓÊÇ·ñÖØºÏ»òÕß¾àÀë¹ı½ü
+    //åˆ¤æ–­ç‚¹ç›´æ¥æ˜¯å¦é‡åˆæˆ–è€…è·ç¦»è¿‡è¿‘
     if (delta_distance <= GAP_DISTANCE) {
         return false;
     }
@@ -990,18 +990,18 @@ bool countGrade(float lat1, float lon1, float alt1, float lat2, float lon2, floa
 
 //
 
-//¸ßË¹ÂË²¨£¬Æ½»¬º£°ÎÊı¾İ,
+//é«˜æ–¯æ»¤æ³¢ï¼Œå¹³æ»‘æµ·æ‹”æ•°æ®,
 float smoothAlt(const char* file_path, int index) {
     
 }
 
 
-//³õÊ¼»¯½âÎöKMLÎÄ¼ş£¬
+//åˆå§‹åŒ–è§£æKMLæ–‡ä»¶ï¼Œ
 void InRaceModel::InitKML(const char* kml_file_path) {
 
     printf("Start parsing...\n");
-    KmlError err = parse_kml_file(kml_file_path);//ÌáÈ¡±ê¼ÇµãºÍº½Ïß¹ì¼£µ½£¬²¢°´±ê¼ÇµãÇĞ·Öµ½
-                                                 //FILE_LINE_NAMEÎÄ¼ş
+    KmlError err = parse_kml_file(kml_file_path);//æå–æ ‡è®°ç‚¹å’Œèˆªçº¿è½¨è¿¹åˆ°ï¼Œå¹¶æŒ‰æ ‡è®°ç‚¹åˆ‡åˆ†åˆ°
+                                                 //FILE_LINE_NAMEæ–‡ä»¶
     if (err == KML_OK) {
         printf("Success. Data extracted to .bin files.\n");
     }
@@ -1009,49 +1009,49 @@ void InRaceModel::InitKML(const char* kml_file_path) {
         printf("Failed with error code: %d\n", err);
     }
     
-    //¶ÔFILE_LINE_NAMEÎÄ¼ş·Ö¶ÎÎÄ¼ş½øĞĞÂË²¨´¦ÀíÈ·±£Ã¿¶ÎµÄµãÊı²»³¬¹ıMAX_POINTS_PER_SEGMENT+1¸öµã
+    //å¯¹FILE_LINE_NAMEæ–‡ä»¶åˆ†æ®µæ–‡ä»¶è¿›è¡Œæ»¤æ³¢å¤„ç†ç¡®ä¿æ¯æ®µçš„ç‚¹æ•°ä¸è¶…è¿‡MAX_POINTS_PER_SEGMENT+1ä¸ªç‚¹
     filter_kml_lines(FILE_LINE_NAME, FILE_LINE_FILTERED_NAME);
-    verify_line_bin_segmented(FILE_LINE_NAME);//ÑéÖ¤¿ÉÊÓ»¯´òÓ¡Êä³ö
+    verify_line_bin_segmented(FILE_LINE_NAME);//éªŒè¯å¯è§†åŒ–æ‰“å°è¾“å‡º
 
 }
 
-//³õÊ¼»¯¾­Î³¶ÈÊı¾İ,¼ÆËã×ÜµÄÅÀÉıÏÂ½µ£¬ÒÔ¼°¾àÀë
+//åˆå§‹åŒ–ç»çº¬åº¦æ•°æ®,è®¡ç®—æ€»çš„çˆ¬å‡ä¸‹é™ï¼Œä»¥åŠè·ç¦»
 void  InRaceModel::InitData(const char* file_path) {
 
     FILE* fp = fopen(file_path, "rb");
     if (!fp) {
-        printf("ÎŞ·¨´ò¿ªÎÄ¼ş£¡\n");
+        printf("æ— æ³•æ‰“å¼€æ–‡ä»¶ï¼\n");
         return;
     }
 
     uint32_t total_segments = 0;
-    // 2. ¶ÁÈ¡×Ü¶ÎÊı
+    // 2. è¯»å–æ€»æ®µæ•°
     if (fread(&total_segments, sizeof(uint32_t), 1, fp) != 1) {
         fclose(fp);
         return;
     }
 
-    printf("ÎÄ¼ş¶ÁÈ¡³É¹¦£¡×Ü¹²ÓĞ %u ¶Î¹ì¼££º\n", total_segments);
+    printf("æ–‡ä»¶è¯»å–æˆåŠŸï¼æ€»å…±æœ‰ %u æ®µè½¨è¿¹ï¼š\n", total_segments);
     printf("------------------------------------\n");
 
 
 
-    // 3. Íâ²ãÑ­»·£º±éÀúÃ¿Ò»¶Î
+    // 3. å¤–å±‚å¾ªç¯ï¼šéå†æ¯ä¸€æ®µ
     for (uint32_t s = 0; s < 1; s++) {
         uint32_t point_count = 0;
-        // ¶ÁÈ¡µ±Ç°¶ÎµÄµãÊı
+        // è¯»å–å½“å‰æ®µçš„ç‚¹æ•°
         if (fread(&point_count, sizeof(uint32_t), 1, fp) != 1) break;
 
-        // 4. ÄÚ²ãÑ­»·£º±éÀúµ±Ç°¶ÎµÄËùÓĞ×ø±êµã
+        // 4. å†…å±‚å¾ªç¯ï¼šéå†å½“å‰æ®µçš„æ‰€æœ‰åæ ‡ç‚¹
         for (uint32_t i = 0; i < point_count; i++) {
             InRaceModel::GeoPoint pt;
-            // Ã¿´Î¶ÁÈ¡Ò»¸öµã£¨12×Ö½Ú£©
+            // æ¯æ¬¡è¯»å–ä¸€ä¸ªç‚¹ï¼ˆ12å­—èŠ‚ï¼‰
 
         }
         printf("------------------------------------\n");
     }
     fclose(fp);
-    printf("´òÓ¡Íê±Ï£¡\n");
+    printf("æ‰“å°å®Œæ¯•ï¼\n");
 
 }
 

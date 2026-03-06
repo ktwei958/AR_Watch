@@ -243,17 +243,7 @@ void StartTaskMain(void *argument)
 //	update_gps_display(lv_scr_act(), &GPS_data_share);
 	/* Infinite loop */
 	for (;;) {
-/*
-		if (xSemaphoreTake(gps_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
 
-			if(gps_data_change == 1){
-				gps_data_change = 0;
-				update_gps_display(lv_scr_act(), &GPS_data_share);
-			}
-			// 释放互斥锁（必须执行，否则其他任务会阻塞）
-			xSemaphoreGive(gps_mutex);
-		}
-		*/
 
 //		update_rtcTime_display();
 		lv_timer_handler();
@@ -397,9 +387,11 @@ void StartBLEKMLTask(void *argument)
 {
   /* USER CODE BEGIN StartBLEKMLTask */
   const char* compressed_file = "0:/kml/compressed_kml.bin";  // 存储压缩数据
-
+  for(;;){
+	  vTaskDelay(pdMS_TO_TICKS(1000));
+  }
   // 调用封装的BLE KML任务主函数
-  kml_ble_task_main(compressed_file, &sd_file_opened, &kml_transfer_active, &transfer_complete);
+  //kml_ble_task_main(compressed_file, &sd_file_opened, &kml_transfer_active, &transfer_complete);
 
   /* USER CODE END StartBLEKMLTask */
 }
